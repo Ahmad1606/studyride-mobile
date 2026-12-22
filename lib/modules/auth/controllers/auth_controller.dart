@@ -307,6 +307,13 @@ class AuthController extends GetxController {
   /// The first screen for the logged-in user, based on UserRole.
   /// Used by the login screen and the splash screen.
   String get homeRoute {
+    final user = currentUser.value;
+
+    // First sign-in: finish the setup screen before anything else.
+    if (user != null && !user.isSetupComplete && (isBusDriver || isStudent)) {
+      return AppRoutes.setupProfile;
+    }
+
     if (isBusDriver) {
       return AppRoutes.driverHome;
     }
@@ -375,6 +382,80 @@ class AuthController extends GetxController {
       Get.snackbar(
         'Error',
         'Unable to update profile.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+
+      return false;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  /// First-time setup (SetupProfileView). On success the user goes to
+  /// their home screen and never sees the setup screen again.
+  Future<bool> completeSetup({
+    required String userName,
+    required String userContact,
+    String? newPassword,
+    String? confirmPassword,
+  }) async {
+    try {
+      isLoading.value = true;
+
+      final token = await _storageService.getToken();
+
+      if (token == null || token.isEmpty) {
+        Get.snackbar(
+          'Session Expired',
+          'Please login again.',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+
+        return false;
+      }
+
+      final response = await _apiService.setupProfile(
+        token: token,
+        userName: userName,
+        userContact: userContact,
+        newPassword: newPassword,
+        confirmPassword: confirmPassword,
+      );
+
+      final user = UserModel.fromJson(response['user']);
+
+      currentUser.value = user;
+
+      await _storageService.saveAuthentication(
+        token: token,
+        user: user,
+      );
+
+      Get.offAllNamed(homeRoute);
+
+      Future.delayed(const Duration(milliseconds: 400), () {
+        Get.snackbar(
+          'All set',
+          response['message']?.toString() ?? 'Your account is set up.',
+          snackPosition: SnackPosition.BOTTOM,
+          margin: const EdgeInsets.all(16),
+          borderRadius: 12,
+        );
+      });
+
+      return true;
+    } on ApiException catch (e) {
+      Get.snackbar(
+        'Setup Failed',
+        e.message,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+
+      return false;
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Unable to connect to the server. Check your connection and try again.',
         snackPosition: SnackPosition.BOTTOM,
       );
 

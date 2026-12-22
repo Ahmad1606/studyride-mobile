@@ -12,13 +12,16 @@ class ApiConstants {
   // Physical phone:
   // http://192.168.1.216:8000
   // https://0dcxvq8g-8000.asse.devtunnels.ms/
-  static const String baseUrl = 'http://192.168.1.216:8000';
+  // https://studyride-web-production.up.railway.app
+  static const String baseUrl =
+      'https://studyride-web-production.up.railway.app';
 
   static const String login = '$baseUrl/api/login';
   static const String logout = '$baseUrl/api/logout';
   static const String user = '$baseUrl/api/user';
   static const String profile = '$baseUrl/api/profile';
   static const String changePassword = '$baseUrl/api/profile/password';
+  static const String profileSetup = '$baseUrl/api/profile/setup';
   static const String googleLogin = '$baseUrl/api/login/google';
 
   // Google Cloud "Web application" OAuth client ID (same as GOOGLE_CLIENT_ID

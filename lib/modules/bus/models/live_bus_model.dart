@@ -43,6 +43,9 @@ class LiveBusModel {
   final String? currentStop;
   final int currentIndex;
   final List<LiveStopModel> stops;
+
+  /// Road-following line from the API (OSRM), may be empty.
+  final List<LatLng> path;
   final bool isCheckedIn;
   final int? myCheckInId;
 
@@ -61,12 +64,14 @@ class LiveBusModel {
     this.currentStop,
     required this.currentIndex,
     required this.stops,
+    this.path = const [],
     this.isCheckedIn = false,
     this.myCheckInId,
   });
 
   factory LiveBusModel.fromJson(Map<String, dynamic> json) {
     final stopList = json['Stops'] as List<dynamic>? ?? [];
+    final pathList = json['Path'] is List ? json['Path'] as List : [];
 
     return LiveBusModel(
       operationId: int.tryParse(json['OperationID'].toString()) ?? 0,
@@ -85,6 +90,14 @@ class LiveBusModel {
       stops: stopList
           .map((item) => LiveStopModel.fromJson(item as Map<String, dynamic>))
           .toList(),
+      path: [
+        for (final p in pathList)
+          if (p is List && p.length >= 2)
+            LatLng(
+              double.tryParse('${p[0]}') ?? 0,
+              double.tryParse('${p[1]}') ?? 0,
+            ),
+      ],
       isCheckedIn: json['IsCheckedIn'] == true,
       myCheckInId: int.tryParse(json['MyCheckInID'].toString()),
     );
@@ -93,6 +106,16 @@ class LiveBusModel {
   LatLng? get position => latitude != null && longitude != null
       ? LatLng(latitude!, longitude!)
       : null;
+
+  /// Line to draw: the road path, or straight lines between the stops
+  /// when the server couldn't get one.
+  List<LatLng> get routeLine {
+    if (path.length >= 2) return path;
+    return [
+      for (final stop in stops)
+        if (stop.position != null) stop.position!,
+    ];
+  }
 
   LiveStopModel? get currentStopModel =>
       currentIndex >= 0 && currentIndex < stops.length

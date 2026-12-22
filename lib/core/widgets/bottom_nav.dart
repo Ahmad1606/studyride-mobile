@@ -102,7 +102,7 @@ class StudyRideBottomNav extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: AppTheme.bodyFont,
                   fontSize: 9.5,
                   letterSpacing: 0.2,
                   fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,

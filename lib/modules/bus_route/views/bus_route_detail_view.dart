@@ -107,7 +107,7 @@ class BusRouteDetailView extends StatelessWidget {
     return Text(
       text,
       style: const TextStyle(
-        fontFamily: 'Poppins',
+        fontFamily: AppTheme.headingFont,
         fontSize: 14,
         fontWeight: FontWeight.w700,
         color: AppTheme.darkColor,
@@ -165,7 +165,7 @@ class BusRouteDetailView extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Poppins',
+                    fontFamily: AppTheme.headingFont,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
@@ -177,7 +177,7 @@ class BusRouteDetailView extends StatelessWidget {
                   Text(
                     '${line.viaLabel} · ${line.stopsLabel} · ~${line.duration}',
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: AppTheme.bodyFont,
                       fontSize: 12,
                       color: Colors.white54,
                     ),
@@ -197,7 +197,7 @@ class BusRouteDetailView extends StatelessWidget {
               child: Text(
                 line.daysLabelText,
                 style: TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: AppTheme.headingFont,
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                   color: color,
@@ -263,7 +263,7 @@ class BusRouteDetailView extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: AppTheme.headingFont,
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: AppTheme.darkColor,
@@ -273,7 +273,7 @@ class BusRouteDetailView extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: AppTheme.bodyFont,
               fontSize: 10,
               color: AppTheme.mutedColor,
             ),
@@ -307,7 +307,7 @@ class BusRouteDetailView extends StatelessWidget {
         label: const Text(
           'Bus on this route now · Track live',
           style: TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: AppTheme.bodyFont,
             fontSize: 13,
             fontWeight: FontWeight.w700,
           ),
@@ -437,7 +437,7 @@ class BusRouteDetailView extends StatelessWidget {
                         Text(
                           stop.name,
                           style: TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: AppTheme.headingFont,
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: isEnd ? color : AppTheme.darkColor,
@@ -447,7 +447,7 @@ class BusRouteDetailView extends StatelessWidget {
                         Text(
                           subtitle,
                           style: const TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: AppTheme.bodyFont,
                             fontSize: 11,
                             color: AppTheme.mutedColor,
                           ),
@@ -472,7 +472,7 @@ class BusRouteDetailView extends StatelessWidget {
                     child: Text(
                       'Stop ${(index + 1).toString().padLeft(2, '0')}',
                       style: const TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: AppTheme.bodyFont,
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.mutedColor,
@@ -510,7 +510,7 @@ class BusRouteDetailView extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: AppTheme.bodyFont,
               fontSize: 10,
               fontWeight: FontWeight.w600,
               color: color,
@@ -544,7 +544,7 @@ class BusRouteDetailView extends StatelessWidget {
           'Planned times. Actual times may vary — use Live Tracking.',
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: AppTheme.bodyFont,
             fontSize: 11,
             color: AppTheme.mutedColor,
           ),
@@ -581,7 +581,7 @@ class BusRouteDetailView extends StatelessWidget {
                 ? '${pattern.label} · today (${kShortDays[today - 1]})'
                 : pattern.label,
             style: TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: AppTheme.headingFont,
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
               color: isToday ? color : AppTheme.darkColor,
@@ -626,7 +626,7 @@ class BusRouteDetailView extends StatelessWidget {
       child: Text(
         isThis ? '$time · This trip' : (isNext ? '$time · Next' : time),
         style: TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: AppTheme.bodyFont,
           fontSize: 12,
           fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
           color: strong
@@ -649,7 +649,7 @@ class BusRouteDetailView extends StatelessWidget {
             text,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: AppTheme.bodyFont,
               fontSize: 12,
               color: AppTheme.mutedColor,
             ),
@@ -661,7 +661,7 @@ class BusRouteDetailView extends StatelessWidget {
               child: const Text(
                 'Try again',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: AppTheme.bodyFont,
                   fontWeight: FontWeight.w600,
                 ),
               ),

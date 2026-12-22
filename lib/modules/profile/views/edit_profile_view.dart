@@ -86,7 +86,7 @@ class _EditProfileViewState extends State<EditProfileView> {
         title: const Text(
           'Edit Profile',
           style: TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: AppTheme.headingFont,
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: AppTheme.darkColor,
@@ -133,7 +133,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                   readOnly: true,
                 ),
                 const SizedBox(height: 20),
-                _buildFieldLabel('Contact Number'),
+                _buildFieldLabel('Contact Number (optional)'),
                 const SizedBox(height: 8),
                 _buildTextField(
                   controller: contactController,
@@ -141,8 +141,12 @@ class _EditProfileViewState extends State<EditProfileView> {
                   icon: Icons.phone_outlined,
                   keyboardType: TextInputType.phone,
                   validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your contact number.';
+                    final text = value?.trim() ?? '';
+
+                    if (text.isEmpty) return null;
+
+                    if (!RegExp(r'^[0-9+\-\s]{7,20}$').hasMatch(text)) {
+                      return 'Enter a valid phone number, for example 012-3456789.';
                     }
 
                     return null;
@@ -179,7 +183,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                           : const Text(
                               'Save Changes',
                               style: TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: AppTheme.bodyFont,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
@@ -200,7 +204,7 @@ class _EditProfileViewState extends State<EditProfileView> {
     return Text(
       label,
       style: const TextStyle(
-        fontFamily: 'Inter',
+        fontFamily: AppTheme.bodyFont,
         fontSize: 12,
         fontWeight: FontWeight.w600,
         color: AppTheme.darkColor,
@@ -222,7 +226,7 @@ class _EditProfileViewState extends State<EditProfileView> {
       keyboardType: keyboardType,
       validator: validator,
       style: const TextStyle(
-        fontFamily: 'Inter',
+        fontFamily: AppTheme.bodyFont,
         fontSize: 13,
         color: AppTheme.darkColor,
       ),

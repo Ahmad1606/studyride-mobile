@@ -22,6 +22,11 @@ import '../constans/api_constants.dart';
 /// next stop for [arrivalReadings] updates in a row, the service tells the
 /// app ("arrival") and shows an "Arrived at ...?" notification. The driver
 /// confirms in the app; the stop never moves by itself.
+///
+/// Student stop alert (S6): the same service runs in "stop_alert" mode
+/// (one background service per app). It watches one running bus and
+/// alerts when it is approaching / has arrived at the chosen stop.
+/// A phone is signed in as one role, so the two modes never overlap.
 class LocationBackgroundService {
   LocationBackgroundService._();
 
@@ -49,6 +54,31 @@ class LocationBackgroundService {
   static const String authTokenKey = 'auth_token';
   static const String operationKey = 'gps_operation_id';
   static const String batteryTipKey = 'gps_battery_tip_seen';
+
+  // Which job the service runs: driver GPS or student stop alert.
+  static const String modeKey = 'bg_mode';
+  static const String modeDriver = 'driver';
+  static const String modeStopAlert = 'stop_alert';
+
+  // Student stop alert
+  static const String alertOperationKey = 'alert_operation_id';
+  static const String alertStopKey = 'alert_bus_route_id';
+  static const String alertStopNameKey = 'alert_stop_name';
+  static const String alertBusKey = 'alert_bus_label';
+  static const String alertStartedKey = 'alert_started_at';
+
+  static const String alertChannelId = 'studyride_stop_alert';
+  static const String alertChannelName = 'Bus arriving at your stop';
+  static const int alertNotificationId = 890;
+
+  static const Duration alertInterval = Duration(seconds: 15);
+  static const Duration alertMaxDuration = Duration(minutes: 60);
+
+  /// "Approaching" within this distance (or when the stop is next).
+  static const double alertApproachMeters = 400;
+
+  /// "Arrived" within this distance (or when the driver reaches the stop).
+  static const double alertArrivedMeters = 60;
 
   static final FlutterBackgroundService _service = FlutterBackgroundService();
 
@@ -82,6 +112,15 @@ class LocationBackgroundService {
         arrivalChannelId,
         arrivalChannelName,
         description: 'Asks the driver to confirm when the bus reaches a stop.',
+        importance: Importance.high,
+      ),
+    );
+
+    await android?.createNotificationChannel(
+      const AndroidNotificationChannel(
+        alertChannelId,
+        alertChannelName,
+        description: 'Tells you when your bus reaches your stop.',
         importance: Importance.high,
       ),
     );
@@ -129,6 +168,7 @@ class LocationBackgroundService {
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(operationKey, operationId);
+    await prefs.setString(modeKey, modeDriver);
 
     final bool started = await _service.startService();
 
@@ -143,6 +183,9 @@ class LocationBackgroundService {
   static Future<void> stop() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(operationKey);
+
+    // Logout also ends a student's stop alert.
+    await clearStopAlert();
 
     if (await _service.isRunning()) {
       _service.invoke('stop');
@@ -194,6 +237,98 @@ class LocationBackgroundService {
     await prefs.setBool(batteryTipKey, true);
   }
 
+  // ------------------------------------------------------------
+  // Student stop alert
+  // ------------------------------------------------------------
+
+  /// Starts watching [operationId] for the stop [busRouteId].
+  /// Replaces an alert that is already running (one at a time).
+  static Future<void> startStopAlert({
+    required int operationId,
+    required int busRouteId,
+    required String stopName,
+    required String busLabel,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
+
+    if (await _service.isRunning()) {
+      if (prefs.getString(modeKey) != modeStopAlert) {
+        throw StateError('Bus location sharing is running on this phone.');
+      }
+
+      _service.invoke('stop');
+      await _waitUntilStopped();
+    }
+
+    await prefs.setString(modeKey, modeStopAlert);
+    await prefs.setInt(alertOperationKey, operationId);
+    await prefs.setInt(alertStopKey, busRouteId);
+    await prefs.setString(alertStopNameKey, stopName);
+    await prefs.setString(alertBusKey, busLabel);
+    await prefs.setString(alertStartedKey, DateTime.now().toIso8601String());
+
+    final bool started = await _service.startService();
+
+    if (!started) {
+      await clearStopAlert();
+      throw StateError('The stop alert could not start.');
+    }
+  }
+
+  static Future<void> cancelStopAlert() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
+    final bool alertMode = prefs.getString(modeKey) == modeStopAlert;
+
+    await clearStopAlert();
+
+    if (alertMode && await _service.isRunning()) {
+      _service.invoke('stop');
+    }
+  }
+
+  /// The running alert {operationId, busRouteId, stopName, busLabel},
+  /// or null.
+  static Future<Map<String, dynamic>?> currentStopAlert() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload(); // the service may have cleared it
+
+    final int? operationId = prefs.getInt(alertOperationKey);
+    final int? busRouteId = prefs.getInt(alertStopKey);
+
+    if (prefs.getString(modeKey) != modeStopAlert ||
+        operationId == null ||
+        busRouteId == null) {
+      return null;
+    }
+
+    return {
+      'operationId': operationId,
+      'busRouteId': busRouteId,
+      'stopName': prefs.getString(alertStopNameKey) ?? 'your stop',
+      'busLabel': prefs.getString(alertBusKey) ?? 'The bus',
+    };
+  }
+
+  static Future<void> clearStopAlert() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    if (prefs.getString(modeKey) == modeStopAlert) {
+      await prefs.remove(modeKey);
+    }
+
+    for (final key in [
+      alertOperationKey,
+      alertStopKey,
+      alertStopNameKey,
+      alertBusKey,
+      alertStartedKey,
+    ]) {
+      await prefs.remove(key);
+    }
+  }
+
   static Future<void> _waitUntilStopped() async {
     for (int i = 0; i < 50; i++) {
       if (!await _service.isRunning()) return;
@@ -210,7 +345,16 @@ class LocationBackgroundService {
 Future<void> locationServiceOnStart(ServiceInstance service) async {
   DartPluginRegistrant.ensureInitialized();
 
-  await _GpsSharer(service).run();
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.reload();
+
+  // Student stop alert, or driver GPS sharing (default).
+  if (prefs.getString(LocationBackgroundService.modeKey) ==
+      LocationBackgroundService.modeStopAlert) {
+    await _StopAlertWatcher(service).run();
+  } else {
+    await _GpsSharer(service).run();
+  }
 }
 
 /// One stop of the trip's schedule, with its coordinates.
@@ -652,5 +796,265 @@ class _GpsSharer {
   String _clock(DateTime time) {
     String two(int v) => v.toString().padLeft(2, '0');
     return '${two(time.hour)}:${two(time.minute)}:${two(time.second)}';
+  }
+}
+
+// ==============================================================
+// STUDENT STOP ALERT (same service, "stop_alert" mode)
+// ==============================================================
+
+/// Watches one running bus for the student's chosen stop and alerts
+/// "approaching" and "arrived". Checks GET /api/live-buses?lite=1 every
+/// [LocationBackgroundService.alertInterval]; no GPS from this phone.
+class _StopAlertWatcher {
+  _StopAlertWatcher(this.service);
+
+  final ServiceInstance service;
+  final FlutterLocalNotificationsPlugin _notifications =
+      FlutterLocalNotificationsPlugin();
+
+  Timer? _timer;
+  bool _stopped = false;
+  bool _checking = false;
+  bool _approachSent = false;
+
+  String? _token;
+  int? _operationId;
+  int? _busRouteId;
+  String _stopName = 'your stop';
+  String _busLabel = 'The bus';
+  DateTime _startedAt = DateTime.now();
+
+  Future<void> run() async {
+    // Cancel from the app, logout.
+    service.on('stop').listen((_) => _finish(reason: 'manual'));
+
+    try {
+      await _notifications.initialize(
+        const InitializationSettings(
+          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        ),
+      );
+    } catch (_) {
+      // Alerts may not show; the ongoing notification still updates.
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
+
+    _token = prefs.getString(LocationBackgroundService.authTokenKey);
+    _operationId = prefs.getInt(LocationBackgroundService.alertOperationKey);
+    _busRouteId = prefs.getInt(LocationBackgroundService.alertStopKey);
+    _stopName = prefs.getString(LocationBackgroundService.alertStopNameKey) ??
+        _stopName;
+    _busLabel =
+        prefs.getString(LocationBackgroundService.alertBusKey) ?? _busLabel;
+    _startedAt = DateTime.tryParse(
+          prefs.getString(LocationBackgroundService.alertStartedKey) ?? '',
+        ) ??
+        DateTime.now();
+
+    if (_token == null ||
+        _token!.isEmpty ||
+        _operationId == null ||
+        _busRouteId == null) {
+      await _finish(reason: 'missing');
+      return;
+    }
+
+    _ongoing('Checking the bus...');
+    _check();
+
+    _timer = Timer.periodic(
+      LocationBackgroundService.alertInterval,
+      (_) => _check(),
+    );
+  }
+
+  Future<void> _check() async {
+    if (_stopped || _checking) return;
+
+    // Safety stop after 60 minutes.
+    if (DateTime.now().difference(_startedAt) >=
+        LocationBackgroundService.alertMaxDuration) {
+      await _alert(
+        'Stop alert ended',
+        '$_busLabel did not reach $_stopName within 60 minutes.',
+      );
+      await _finish(reason: 'timeout');
+      return;
+    }
+
+    _checking = true;
+
+    try {
+      final response = await http.get(
+        Uri.parse('${ApiConstants.liveBuses}?lite=1'),
+        headers: {
+          'Accept': 'application/json',
+          'Authorization': 'Bearer $_token',
+        },
+      ).timeout(const Duration(seconds: 15));
+
+      if (_stopped) return;
+
+      if (response.statusCode == 401) {
+        await _finish(reason: 'session');
+        return;
+      }
+
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        _ongoing('Server error · retrying...');
+        return;
+      }
+
+      final decoded = jsonDecode(response.body);
+      final list = decoded is Map && decoded['data'] is List
+          ? decoded['data'] as List
+          : const [];
+
+      Map? bus;
+      for (final item in list) {
+        if (item is Map &&
+            int.tryParse('${item['OperationID']}') == _operationId) {
+          bus = item;
+          break;
+        }
+      }
+
+      // Trip completed or stopped by the driver.
+      if (bus == null) {
+        await _alert(
+          "$_busLabel's trip has ended",
+          'Your stop alert for $_stopName was cancelled.',
+        );
+        await _finish(reason: 'trip_ended');
+        return;
+      }
+
+      final stops = bus['Stops'] is List
+          ? (bus['Stops'] as List).whereType<Map>().toList()
+          : <Map>[];
+
+      final int target = stops.indexWhere(
+        (s) => int.tryParse('${s['BusRouteID']}') == _busRouteId,
+      );
+
+      if (target < 0) {
+        await _finish(reason: 'missing');
+        return;
+      }
+
+      final int current = int.tryParse('${bus['CurrentIndex']}') ?? 0;
+
+      // Distance bus -> stop (when both have coordinates).
+      double? meters;
+      final double? busLat = double.tryParse('${bus['Latitude']}');
+      final double? busLng = double.tryParse('${bus['Longitude']}');
+      final double? stopLat = double.tryParse('${stops[target]['Latitude']}');
+      final double? stopLng = double.tryParse('${stops[target]['Longitude']}');
+
+      if (busLat != null &&
+          busLng != null &&
+          stopLat != null &&
+          stopLng != null) {
+        meters = Geolocator.distanceBetween(busLat, busLng, stopLat, stopLng);
+      }
+
+      // Arrived: the driver reached the stop, or the bus is right there.
+      if (current >= target ||
+          (meters != null &&
+              meters <= LocationBackgroundService.alertArrivedMeters)) {
+        await _alert(
+          '$_busLabel has arrived at $_stopName',
+          'Time to board!',
+        );
+        await _finish(reason: 'arrived');
+        return;
+      }
+
+      final int stopsAway = target - current;
+
+      // Approaching: your stop is next, or the bus is close.
+      if (!_approachSent &&
+          (stopsAway == 1 ||
+              (meters != null &&
+                  meters <= LocationBackgroundService.alertApproachMeters))) {
+        _approachSent = true;
+        await _alert(
+          '$_busLabel is approaching $_stopName',
+          meters != null
+              ? 'About ${_distance(meters)} away. Get ready!'
+              : 'Your stop is next. Get ready!',
+        );
+      }
+
+      _ongoing(
+        '${stopsAway == 1 ? 'Your stop is next' : '$stopsAway stops away'}'
+        '${meters != null ? ' · ~${_distance(meters)}' : ''}',
+      );
+    } on TimeoutException {
+      _ongoing('No connection · retrying...');
+    } catch (_) {
+      _ongoing('No connection · retrying...');
+    } finally {
+      _checking = false;
+    }
+  }
+
+  String _distance(double meters) => meters < 1000
+      ? '${meters.round()} m'
+      : '${(meters / 1000).toStringAsFixed(1)} km';
+
+  /// The quiet ongoing notification of the service.
+  void _ongoing(String content) {
+    final s = service;
+
+    if (s is AndroidServiceInstance) {
+      s.setForegroundNotificationInfo(
+        title: 'Watching $_busLabel for $_stopName',
+        content: content,
+      );
+    }
+  }
+
+  /// Sound + vibration alert (replaces the previous one).
+  Future<void> _alert(String title, String body) async {
+    try {
+      await _notifications.show(
+        LocationBackgroundService.alertNotificationId,
+        title,
+        body,
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            LocationBackgroundService.alertChannelId,
+            LocationBackgroundService.alertChannelName,
+            channelDescription: 'Tells you when your bus reaches your stop.',
+            importance: Importance.high,
+            priority: Priority.high,
+            autoCancel: true,
+          ),
+        ),
+      );
+    } catch (_) {
+      // Notifications not allowed.
+    }
+  }
+
+  Future<void> _finish({required String reason}) async {
+    if (_stopped) return;
+    _stopped = true;
+
+    _timer?.cancel();
+
+    await LocationBackgroundService.clearStopAlert();
+
+    service.invoke('stopped', {
+      'mode': LocationBackgroundService.modeStopAlert,
+      'reason': reason,
+      'operationId': _operationId,
+    });
+
+    service.stopSelf();
   }
 }

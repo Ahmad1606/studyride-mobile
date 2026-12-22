@@ -28,7 +28,7 @@ class ProfileView extends StatelessWidget {
             const Text(
               'StudyRide v1.0.0',
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: AppTheme.bodyFont,
                 fontSize: 10.5,
                 color: Color(0xFFC4CBD6),
               ),
@@ -57,12 +57,6 @@ class ProfileView extends StatelessWidget {
 
     final single = parts[0];
     return single.substring(0, single.length >= 2 ? 2 : 1).toUpperCase();
-  }
-
-  /// IsVerify may arrive as true/false or 1/0 from Laravel.
-  bool get _isVerified {
-    final dynamic value = authController.currentUser.value?.isVerify;
-    return value == true || value == 1 || value == '1';
   }
 
   // ============================================================
@@ -100,7 +94,7 @@ class ProfileView extends StatelessWidget {
             user?.userName ?? 'User',
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: AppTheme.headingFont,
               fontSize: 19,
               fontWeight: FontWeight.w700,
               color: Colors.white,
@@ -110,7 +104,7 @@ class ProfileView extends StatelessWidget {
           Text(
             user?.userEmail ?? '-',
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: AppTheme.bodyFont,
               fontSize: 12.5,
               color: Colors.white54,
             ),
@@ -119,7 +113,7 @@ class ProfileView extends StatelessWidget {
           Text(
             user?.userMatricNo ?? '-',
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: AppTheme.bodyFont,
               fontSize: 11.5,
               color: Colors.white38,
             ),
@@ -158,7 +152,7 @@ class ProfileView extends StatelessWidget {
           child: Text(
             initials,
             style: const TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: AppTheme.headingFont,
               fontSize: 30,
               fontWeight: FontWeight.w800,
               color: Colors.white,
@@ -205,7 +199,6 @@ class ProfileView extends StatelessWidget {
   Widget _buildAccountSection() {
     final user = authController.currentUser.value;
     final contact = user?.userContact;
-    final verified = _isVerified;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -232,17 +225,8 @@ class ProfileView extends StatelessWidget {
                   // No matric card / admin approval any more: the UMPSA
                   // student email is the proof (Google sign-in).
                   title: 'Student Account',
-                  subtitle: verified
-                      ? 'Verified with your UMPSA student email'
-                      : 'Not verified yet',
-                  trailing: _buildStatusChip(verified),
-                ),
-                _buildMenuDivider(),
-                _buildMenuRow(
-                  icon: _lockIcon,
-                  title: 'Change Password',
-                  subtitle: 'Update your account password',
-                  onTap: () => Get.toNamed(AppRoutes.changePassword),
+                  subtitle: 'Verified with your UMPSA student email',
+                  trailing: _buildStatusChip(true),
                 ),
                 _buildMenuDivider(),
                 _buildMenuRow(
@@ -274,7 +258,7 @@ class ProfileView extends StatelessWidget {
       child: Text(
         verified ? 'Verified' : 'Pending',
         style: TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: AppTheme.bodyFont,
           fontSize: 10.5,
           fontWeight: FontWeight.w700,
           color: text,
@@ -287,7 +271,7 @@ class ProfileView extends StatelessWidget {
     return Text(
       title,
       style: const TextStyle(
-        fontFamily: 'Inter',
+        fontFamily: AppTheme.bodyFont,
         fontSize: 11,
         fontWeight: FontWeight.w700,
         letterSpacing: 1,
@@ -340,7 +324,7 @@ class ProfileView extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: AppTheme.bodyFont,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: AppTheme.darkColor,
@@ -350,7 +334,7 @@ class ProfileView extends StatelessWidget {
                   Text(
                     subtitle,
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: AppTheme.bodyFont,
                       fontSize: 11,
                       color: AppTheme.mutedColor,
                     ),
@@ -409,7 +393,7 @@ class ProfileView extends StatelessWidget {
           title: const Text(
             'Sign out?',
             style: TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: AppTheme.headingFont,
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: AppTheme.darkColor,
@@ -418,7 +402,7 @@ class ProfileView extends StatelessWidget {
           content: const Text(
             "You'll need to sign in again to see live buses.",
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: AppTheme.bodyFont,
               fontSize: 14,
               height: 1.45,
               color: AppTheme.textColor,
@@ -430,7 +414,7 @@ class ProfileView extends StatelessWidget {
               child: const Text(
                 'Cancel',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: AppTheme.bodyFont,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.mutedColor,
                 ),
@@ -441,7 +425,7 @@ class ProfileView extends StatelessWidget {
               child: const Text(
                 'Sign Out',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: AppTheme.bodyFont,
                   fontWeight: FontWeight.w700,
                   color: Color(0xFFDC2626),
                 ),
@@ -485,7 +469,7 @@ class ProfileView extends StatelessWidget {
               const Text(
                 'Sign Out',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: AppTheme.bodyFont,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: Color(0xFFDC2626),
@@ -543,21 +527,6 @@ stroke-width="1.5"/>
 stroke="#8994A5"
 stroke-width="1.5"
 stroke-linecap="round"/>
-</svg>
-''';
-
-  static const String _lockIcon = '''
-<svg viewBox="0 0 24 24" fill="none"
-xmlns="http://www.w3.org/2000/svg">
-<rect x="5" y="10" width="14" height="10" rx="2"
-stroke="#8994A5"
-stroke-width="1.5"/>
-<path d="M8 10V7C8 4.8 9.8 3 12 3C14.2 3 16 4.8 16 7V10"
-stroke="#8994A5"
-stroke-width="1.5"
-stroke-linecap="round"/>
-<circle cx="12" cy="15" r="1"
-fill="#8994A5"/>
 </svg>
 ''';
 

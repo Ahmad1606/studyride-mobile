@@ -74,6 +74,9 @@ class _HomeViewState extends State<HomeView> {
     setState(() {
       currentIndex = index;
     });
+
+    // Live tab: refresh every 10 s; other tabs: every 30 s.
+    liveController.setLiveTabVisible(index == _trackTab);
   }
 
   Future<void> _refreshHome() async {
@@ -104,20 +107,16 @@ class _HomeViewState extends State<HomeView> {
         children: [
           _buildHomeContent(),
           // const BusScheduleView(),
-          ScheduleView(),
+          const ScheduleView(),
           const LiveTrackView(),
           // const BusRouteView(),
-          BusRouteView(),
+          const BusRouteView(),
           ProfileView(),
         ],
       ),
       bottomNavigationBar: StudyRideBottomNav(
         currentIndex: currentIndex,
-        onTap: (index) {
-          setState(() {
-            currentIndex = index;
-          });
-        },
+        onTap: _goToTab,
       ),
     );
   }
@@ -239,7 +238,7 @@ class _HomeViewState extends State<HomeView> {
                 Text(
                   _greeting,
                   style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: AppTheme.bodyFont,
                     fontSize: 12,
                     color: Colors.white54,
                   ),
@@ -250,7 +249,7 @@ class _HomeViewState extends State<HomeView> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Poppins',
+                    fontFamily: AppTheme.headingFont,
                     fontSize: 19,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
@@ -262,7 +261,7 @@ class _HomeViewState extends State<HomeView> {
                   Text(
                     matricNo.toUpperCase(),
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: AppTheme.bodyFont,
                       fontSize: 11.5,
                       color: Colors.white38,
                     ),
@@ -308,7 +307,7 @@ class _HomeViewState extends State<HomeView> {
       child: Text(
         initials,
         style: const TextStyle(
-          fontFamily: 'Poppins',
+          fontFamily: AppTheme.headingFont,
           fontSize: 13,
           fontWeight: FontWeight.w700,
           color: Colors.white,
@@ -386,7 +385,7 @@ class _HomeViewState extends State<HomeView> {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: AppTheme.bodyFont,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.primaryColor,
@@ -398,7 +397,7 @@ class _HomeViewState extends State<HomeView> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: AppTheme.bodyFont,
                     fontSize: 10.5,
                     color: AppTheme.mutedColor,
                   ),
@@ -411,7 +410,7 @@ class _HomeViewState extends State<HomeView> {
             child: const Text(
               'Track →',
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: AppTheme.bodyFont,
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.primaryColor,
@@ -437,7 +436,7 @@ class _HomeViewState extends State<HomeView> {
         Text(
           title,
           style: const TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: AppTheme.headingFont,
             fontSize: 14,
             fontWeight: FontWeight.w700,
             color: AppTheme.darkColor,
@@ -450,7 +449,7 @@ class _HomeViewState extends State<HomeView> {
             child: Text(
               action,
               style: const TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: AppTheme.bodyFont,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.primaryColor,
@@ -560,7 +559,7 @@ class _HomeViewState extends State<HomeView> {
               title,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: AppTheme.bodyFont,
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textColor,
@@ -666,7 +665,7 @@ class _HomeViewState extends State<HomeView> {
                       Text(
                         bus.plateLabel,
                         style: const TextStyle(
-                          fontFamily: 'Poppins',
+                          fontFamily: AppTheme.headingFont,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: AppTheme.darkColor,
@@ -685,7 +684,7 @@ class _HomeViewState extends State<HomeView> {
                         child: Text(
                           badge,
                           style: TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: AppTheme.bodyFont,
                             fontSize: 8.5,
                             fontWeight: FontWeight.w700,
                             color: badgeText,
@@ -708,7 +707,7 @@ class _HomeViewState extends State<HomeView> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: AppTheme.bodyFont,
                       fontSize: 11.5,
                       color: AppTheme.mutedColor,
                     ),
@@ -725,7 +724,7 @@ class _HomeViewState extends State<HomeView> {
                       ? 'Open'
                       : (bus.isFull ? 'Full' : '${bus.seatsAvailable} seats'),
                   style: TextStyle(
-                    fontFamily: 'Poppins',
+                    fontFamily: AppTheme.headingFont,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: bus.isFull
@@ -739,7 +738,7 @@ class _HomeViewState extends State<HomeView> {
                       ? 'of ${bus.capacity}'
                       : '${bus.passengers} on board',
                   style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: AppTheme.bodyFont,
                     fontSize: 10.5,
                     color: AppTheme.mutedColor,
                   ),
@@ -792,7 +791,7 @@ class _HomeViewState extends State<HomeView> {
         message,
         textAlign: TextAlign.center,
         style: const TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: AppTheme.bodyFont,
           fontSize: 12,
           color: AppTheme.mutedColor,
         ),
@@ -903,7 +902,7 @@ class _HomeViewState extends State<HomeView> {
             child: Text(
               time,
               style: const TextStyle(
-                fontFamily: 'Poppins',
+                fontFamily: AppTheme.headingFont,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.primaryColor,
@@ -920,7 +919,7 @@ class _HomeViewState extends State<HomeView> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: AppTheme.bodyFont,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     color: AppTheme.darkColor,
@@ -930,7 +929,7 @@ class _HomeViewState extends State<HomeView> {
                 Text(
                   bus,
                   style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: AppTheme.bodyFont,
                     fontSize: 10.5,
                     color: AppTheme.mutedColor,
                   ),
@@ -942,7 +941,7 @@ class _HomeViewState extends State<HomeView> {
           Text(
             status,
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: AppTheme.bodyFont,
               fontSize: 10.5,
               fontWeight: FontWeight.w600,
               color: statusColor,

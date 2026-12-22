@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 import '../../../app/themes/app_theme.dart';
 import '../../bus_route/views/bus_route_detail_view.dart';
 import '../controllers/live_track_controller.dart';
+import '../controllers/stop_alert_controller.dart';
 import '../models/live_bus_model.dart';
 
 class LiveTrackView extends StatefulWidget {
@@ -36,12 +37,16 @@ class _LiveTrackViewState extends State<LiveTrackView> {
 
   late final LiveTrackController controller;
 
+  /// "Notify me when the bus reaches my stop".
+  late final StopAlertController alerts;
+
   @override
   void initState() {
     super.initState();
     controller = Get.isRegistered<LiveTrackController>()
         ? Get.find<LiveTrackController>()
         : Get.put(LiveTrackController());
+    alerts = StopAlertController.to;
   }
 
   Color _colorFor(LiveBusModel bus) =>
@@ -63,9 +68,9 @@ class _LiveTrackViewState extends State<LiveTrackView> {
       return;
     }
 
+    // Fit the whole road line (it passes every stop) and the bus.
     final points = <LatLng>[
-      for (final stop in bus.stops)
-        if (stop.position != null) stop.position!,
+      ...bus.routeLine,
       if (bus.position != null) bus.position!,
     ];
 
@@ -181,7 +186,18 @@ class _LiveTrackViewState extends State<LiveTrackView> {
       );
     }
 
-    return _buildSelectedBusPanel(selected);
+    // Alert set on a bus that is not the one shown.
+    final a = alerts.alert.value;
+    final bool alertElsewhere = a != null &&
+        a.operationId != selected.operationId &&
+        buses.any((b) => b.operationId == a.operationId);
+
+    return Column(
+      children: [
+        if (alertElsewhere) _buildOtherBusAlertBanner(a),
+        _buildSelectedBusPanel(selected),
+      ],
+    );
   }
 
   // ============================================================
@@ -216,7 +232,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                 const Text(
                   'Live Tracking',
                   style: TextStyle(
-                    fontFamily: 'Poppins',
+                    fontFamily: AppTheme.headingFont,
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
@@ -230,7 +246,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                           ? '1 bus running now'
                           : '$count buses running now',
                   style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: AppTheme.bodyFont,
                     fontSize: 11.5,
                     color: Colors.white54,
                   ),
@@ -267,7 +283,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                 const Text(
                   'LIVE',
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: AppTheme.bodyFont,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.primaryColor,
@@ -294,6 +310,9 @@ class _LiveTrackViewState extends State<LiveTrackView> {
       for (final stop in stops)
         if (stop.position != null) stop.position!,
     ];
+
+    // Road-following line (or straight lines if the server had none).
+    final routeLine = selected?.routeLine ?? <LatLng>[];
 
     final busPosition = selected?.position;
     final initialCenter = busPosition ??
@@ -334,12 +353,18 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                         'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                     userAgentPackageName: 'com.example.studyride',
                   ),
-                  if (stopPoints.length >= 2)
+                  if (routeLine.length >= 2)
                     PolylineLayer(
                       polylines: [
+                        // White casing under the line so it reads on any tile.
                         Polyline(
-                          points: stopPoints,
-                          color: color.withOpacity(0.80),
+                          points: routeLine,
+                          color: Colors.white.withOpacity(0.9),
+                          strokeWidth: 7,
+                        ),
+                        Polyline(
+                          points: routeLine,
+                          color: color.withOpacity(0.85),
                           strokeWidth: 4,
                         ),
                       ],
@@ -352,10 +377,16 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                             point: stops[i].position!,
                             width: 18,
                             height: 18,
-                            child: _buildStopDot(
-                              color,
-                              passed: i < (selected?.currentIndex ?? 0),
-                              current: i == (selected?.currentIndex ?? -1),
+                            // Tap a stop: "Notify me" for the stops ahead.
+                            child: GestureDetector(
+                              onTap: selected == null
+                                  ? null
+                                  : () => _showStopPicker(selected),
+                              child: _buildStopDot(
+                                color,
+                                passed: i < (selected?.currentIndex ?? 0),
+                                current: i == (selected?.currentIndex ?? -1),
+                              ),
                             ),
                           ),
                       if (busPosition != null)
@@ -367,8 +398,8 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                         ),
                     ],
                   ),
-                  SimpleAttributionWidget(
-                    source: const Text(
+                  const SimpleAttributionWidget(
+                    source: Text(
                       'OpenStreetMap contributors',
                       style: TextStyle(fontSize: 9),
                     ),
@@ -387,7 +418,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                     child: const Text(
                       '+',
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: AppTheme.bodyFont,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: AppTheme.textColor,
@@ -400,7 +431,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                     child: const Text(
                       '−',
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: AppTheme.bodyFont,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: AppTheme.textColor,
@@ -453,7 +484,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                       Text(
                         selected.updatedLabel,
                         style: const TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: AppTheme.bodyFont,
                           fontSize: 9.5,
                           color: AppTheme.textColor,
                         ),
@@ -595,7 +626,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                       Text(
                         bus.plateLabel,
                         style: TextStyle(
-                          fontFamily: 'Poppins',
+                          fontFamily: AppTheme.headingFont,
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
                           color: isSelected ? Colors.white : AppTheme.darkColor,
@@ -608,7 +639,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: AppTheme.bodyFont,
                             fontSize: 9.5,
                             color: isSelected
                                 ? Colors.white54
@@ -633,7 +664,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                               : '${bus.seatsAvailable} seats')
                           : 'Open seating',
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: AppTheme.bodyFont,
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
                         color: routeColor,
@@ -704,7 +735,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                 child: Text(
                   bus.plateLabel,
                   style: TextStyle(
-                    fontFamily: 'Poppins',
+                    fontFamily: AppTheme.headingFont,
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                     color: routeColor,
@@ -734,7 +765,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontFamily: 'Inter',
+                              fontFamily: AppTheme.bodyFont,
                               fontSize: 10.5,
                               color: AppTheme.mutedColor,
                             ),
@@ -748,7 +779,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: AppTheme.bodyFont,
                         fontSize: 12,
                         color: AppTheme.textColor,
                       ),
@@ -769,7 +800,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                   child: const Text(
                     'Details',
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: AppTheme.bodyFont,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
@@ -783,11 +814,13 @@ class _LiveTrackViewState extends State<LiveTrackView> {
 
           _buildNextStopBanner(bus),
 
+          _buildStopAlert(bus),
+
           // SEAT AVAILABILITY
           const Text(
             'Seat Availability',
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: AppTheme.bodyFont,
               fontSize: 11,
               color: AppTheme.mutedColor,
             ),
@@ -801,7 +834,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                     ? 'No seat limit'
                     : (bus.isFull ? 'Bus is full' : '$seats seats available'),
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: AppTheme.bodyFont,
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.textColor,
@@ -812,7 +845,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                     ? '$capacity total'
                     : '${bus.passengers} on board',
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: AppTheme.bodyFont,
                   fontSize: 11,
                   color: AppTheme.mutedColor,
                 ),
@@ -858,7 +891,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: AppTheme.bodyFont,
                       fontSize: 11.5,
                       color: AppTheme.textColor,
                     ),
@@ -869,6 +902,282 @@ class _LiveTrackViewState extends State<LiveTrackView> {
           ),
         ],
       ),
+    );
+  }
+
+  // ============================================================
+  // STOP ALERT ("notify me when the bus reaches my stop")
+  // ============================================================
+
+  /// Alert set on another bus than the one shown: quick way back to it.
+  Widget _buildOtherBusAlertBanner(StopAlert a) {
+    return GestureDetector(
+      onTap: () => controller.selectedOperationId.value = a.operationId,
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: _liveColor.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: _liveColor.withOpacity(0.25)),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.notifications_active_rounded,
+              size: 18,
+              color: _liveColor,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Alert set: ${a.stopName} on ${a.busLabel}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontFamily: AppTheme.bodyFont,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.darkColor,
+                ),
+              ),
+            ),
+            const Text(
+              'View',
+              style: TextStyle(
+                fontFamily: AppTheme.bodyFont,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: _liveColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// In the bus panel: "Notify me at my stop", or the alert that is set.
+  Widget _buildStopAlert(LiveBusModel bus) {
+    final a = alerts.alert.value;
+    final bool onThisBus = a != null && a.operationId == bus.operationId;
+
+    if (onThisBus) {
+      return Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+        decoration: BoxDecoration(
+          color: _liveColor.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: _liveColor.withOpacity(0.25)),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.notifications_active_rounded,
+              size: 18,
+              color: _liveColor,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                "We'll notify you at ${a.stopName}",
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontFamily: AppTheme.bodyFont,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.darkColor,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: () => _showStopPicker(bus),
+              style: TextButton.styleFrom(
+                foregroundColor: _liveColor,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                minimumSize: const Size(0, 32),
+              ),
+              child: const Text('Change'),
+            ),
+            TextButton(
+              onPressed: alerts.cancel,
+              style: TextButton.styleFrom(
+                foregroundColor: const Color(0xFFDC2626),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                minimumSize: const Size(0, 32),
+              ),
+              child: const Text('Cancel'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Nothing ahead of the bus: nothing to be notified about.
+    if (bus.currentIndex + 1 >= bus.stops.length) {
+      return const SizedBox.shrink();
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SizedBox(
+        width: double.infinity,
+        height: 42,
+        child: OutlinedButton.icon(
+          onPressed:
+              alerts.isStarting.value ? null : () => _showStopPicker(bus),
+          icon: const Icon(Icons.notifications_none_rounded, size: 18),
+          label: const Text(
+            'Notify me at my stop',
+            style: TextStyle(
+              fontFamily: AppTheme.bodyFont,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppTheme.primaryColor,
+            side: BorderSide(color: AppTheme.primaryColor.withOpacity(0.4)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Pick the stop to be notified at (only stops ahead of the bus).
+  void _showStopPicker(LiveBusModel bus) {
+    final color = _colorFor(bus);
+
+    Get.bottomSheet(
+      Container(
+        constraints: BoxConstraints(maxHeight: Get.height * 0.75),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE2E8F0),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Notify me on ${bus.plateLabel}',
+                style: const TextStyle(
+                  fontFamily: AppTheme.headingFont,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.darkColor,
+                ),
+              ),
+              const SizedBox(height: 2),
+              const Text(
+                'Pick your stop. You get an alert when the bus is '
+                'approaching and when it arrives.',
+                style: TextStyle(
+                  fontFamily: AppTheme.bodyFont,
+                  fontSize: 12,
+                  color: AppTheme.mutedColor,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: bus.stops.length,
+                  itemBuilder: (context, i) {
+                    final stop = bus.stops[i];
+                    final bool ahead = i > bus.currentIndex;
+                    final bool here = i == bus.currentIndex;
+                    final bool watching = alerts.isWatching(bus, stop);
+                    final int away = i - bus.currentIndex;
+
+                    final String status = here
+                        ? 'Bus is here'
+                        : !ahead
+                            ? 'Bus has passed this stop'
+                            : away == 1
+                                ? 'Next stop'
+                                : '$away stops away';
+
+                    return ListTile(
+                      enabled: ahead,
+                      contentPadding: EdgeInsets.zero,
+                      leading: CircleAvatar(
+                        radius: 13,
+                        backgroundColor: ahead
+                            ? color.withOpacity(0.12)
+                            : AppTheme.backgroundColor,
+                        child: Text(
+                          '${i + 1}',
+                          style: TextStyle(
+                            fontFamily: AppTheme.bodyFont,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: ahead ? color : AppTheme.mutedColor,
+                          ),
+                        ),
+                      ),
+                      title: Text(
+                        stop.name,
+                        style: TextStyle(
+                          fontFamily: AppTheme.bodyFont,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color:
+                              ahead ? AppTheme.darkColor : AppTheme.mutedColor,
+                        ),
+                      ),
+                      subtitle: Text(
+                        status,
+                        style: const TextStyle(
+                          fontFamily: AppTheme.bodyFont,
+                          fontSize: 11.5,
+                          color: AppTheme.mutedColor,
+                        ),
+                      ),
+                      trailing: ahead
+                          ? Icon(
+                              watching
+                                  ? Icons.notifications_active_rounded
+                                  : Icons.notifications_none_rounded,
+                              color: watching ? _liveColor : color,
+                            )
+                          : null,
+                      onTap: ahead
+                          ? () {
+                              Navigator.of(context).pop();
+                              alerts.start(bus, stop);
+                            }
+                          : null,
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      isScrollControlled: true,
     );
   }
 
@@ -913,7 +1222,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: AppTheme.bodyFont,
                     fontSize: 10.5,
                     color: AppTheme.mutedColor,
                   ),
@@ -924,7 +1233,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Poppins',
+                    fontFamily: AppTheme.headingFont,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.darkColor,
@@ -937,7 +1246,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: AppTheme.bodyFont,
                       fontSize: 10.5,
                       color: AppTheme.mutedColor,
                     ),
@@ -953,7 +1262,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
               const Text(
                 'Distance',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: AppTheme.bodyFont,
                   fontSize: 10.5,
                   color: AppTheme.mutedColor,
                 ),
@@ -962,7 +1271,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
               Text(
                 distance,
                 style: TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: AppTheme.headingFont,
                   fontSize: bus.position == null ? 13 : 18,
                   fontWeight: FontWeight.w800,
                   color: AppTheme.primaryColor,
@@ -1013,7 +1322,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                       Text(
                         "You're checked in on this bus",
                         style: TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: AppTheme.bodyFont,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: _liveColor,
@@ -1023,7 +1332,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                       Text(
                         'Check out when you get off so your seat is freed.',
                         style: TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: AppTheme.bodyFont,
                           fontSize: 10.5,
                           color: AppTheme.mutedColor,
                         ),
@@ -1138,7 +1447,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
                     Text(
                       label,
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: AppTheme.bodyFont,
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
                         color: foreground,
@@ -1179,7 +1488,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
             title,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: AppTheme.headingFont,
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: AppTheme.darkColor,
@@ -1190,7 +1499,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
             subtitle,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: AppTheme.bodyFont,
               fontSize: 12,
               color: AppTheme.mutedColor,
             ),
@@ -1204,7 +1513,7 @@ class _LiveTrackViewState extends State<LiveTrackView> {
               child: const Text(
                 'Try again',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: AppTheme.bodyFont,
                   fontWeight: FontWeight.w600,
                 ),
               ),

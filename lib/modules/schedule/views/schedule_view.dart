@@ -121,7 +121,7 @@ class _ScheduleViewState extends State<ScheduleView> {
           const Text(
             'Bus Schedule',
             style: TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: AppTheme.headingFont,
               fontSize: 20,
               fontWeight: FontWeight.w700,
               color: Colors.white,
@@ -133,7 +133,7 @@ class _ScheduleViewState extends State<ScheduleView> {
                 ? 'Today is $todayName · planned times'
                 : 'No service today ($todayName) · planned times',
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: AppTheme.bodyFont,
               fontSize: 12,
               color: Colors.white38,
             ),
@@ -179,7 +179,7 @@ class _ScheduleViewState extends State<ScheduleView> {
                   Text(
                     p.label,
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: AppTheme.bodyFont,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: isSelected
@@ -264,7 +264,7 @@ class _ScheduleViewState extends State<ScheduleView> {
             child: Text(
               'Planned departures for ${pattern.label}',
               style: const TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: AppTheme.bodyFont,
                 fontSize: 12,
                 color: AppTheme.mutedColor,
               ),
@@ -329,7 +329,7 @@ class _ScheduleViewState extends State<ScheduleView> {
           child: Text(
             label,
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: AppTheme.bodyFont,
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
               color: selected ? Colors.white : AppTheme.textColor,
@@ -379,7 +379,7 @@ class _ScheduleViewState extends State<ScheduleView> {
                 child: Text(
                   row.time,
                   style: TextStyle(
-                    fontFamily: 'Poppins',
+                    fontFamily: AppTheme.headingFont,
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: state == TripState.next
@@ -399,7 +399,7 @@ class _ScheduleViewState extends State<ScheduleView> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: AppTheme.bodyFont,
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: AppTheme.darkColor,
@@ -414,7 +414,7 @@ class _ScheduleViewState extends State<ScheduleView> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: AppTheme.bodyFont,
                         fontSize: 11,
                         color: AppTheme.mutedColor,
                       ),
@@ -458,7 +458,7 @@ class _ScheduleViewState extends State<ScheduleView> {
       child: Text(
         text,
         style: TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: AppTheme.bodyFont,
           fontSize: 10.5,
           fontWeight: FontWeight.w700,
           color: filled ? Colors.white : color,
@@ -504,7 +504,7 @@ class _ScheduleViewState extends State<ScheduleView> {
               Text(
                 '${row.time} · ${row.route.label}',
                 style: const TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: AppTheme.headingFont,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.darkColor,
@@ -514,7 +514,7 @@ class _ScheduleViewState extends State<ScheduleView> {
               const Text(
                 'Planned departure · actual times may vary',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: AppTheme.bodyFont,
                   fontSize: 12,
                   color: AppTheme.mutedColor,
                 ),
@@ -550,7 +550,7 @@ class _ScheduleViewState extends State<ScheduleView> {
                       label: const Text(
                         'Track live',
                         style: TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: AppTheme.bodyFont,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -600,7 +600,7 @@ class _ScheduleViewState extends State<ScheduleView> {
                   child: Text(
                     '$number',
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: AppTheme.bodyFont,
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
                       color: isEnd ? Colors.white : AppTheme.primaryColor,
@@ -624,7 +624,7 @@ class _ScheduleViewState extends State<ScheduleView> {
               child: Text(
                 name,
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: AppTheme.bodyFont,
                   fontSize: 13.5,
                   fontWeight: isEnd ? FontWeight.w700 : FontWeight.w500,
                   color: AppTheme.darkColor,
@@ -656,7 +656,7 @@ class _ScheduleViewState extends State<ScheduleView> {
           text,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: AppTheme.bodyFont,
             fontSize: 13,
             color: AppTheme.mutedColor,
           ),

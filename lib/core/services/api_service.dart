@@ -165,6 +165,28 @@ class ApiService {
     return _handle(response, 'Unable to change password.');
   }
 
+  /// First-time setup. Drivers also send their new password.
+  Future<Map<String, dynamic>> setupProfile({
+    required String token,
+    required String userName,
+    required String userContact,
+    String? newPassword,
+    String? confirmPassword,
+  }) async {
+    final response = await http.put(
+      Uri.parse(ApiConstants.profileSetup),
+      headers: _headers(token: token, json: true),
+      body: jsonEncode({
+        'UserName': userName,
+        'UserContact': userContact,
+        if (newPassword != null) 'NewPassword': newPassword,
+        if (confirmPassword != null) 'ConfirmPassword': confirmPassword,
+      }),
+    );
+
+    return _handle(response, 'Unable to save your account setup.');
+  }
+
   /// Student Google sign-in: Laravel verifies the ID token with Google,
   /// checks the student email domain and creates the account if needed.
   Future<Map<String, dynamic>> googleLogin({
@@ -233,12 +255,20 @@ class ApiService {
     return _handle(response, 'Unable to retrieve live buses.');
   }
 
-  Future<Map<String, dynamic>> checkIn(String token, int operationId) async {
+  Future<Map<String, dynamic>> checkIn(
+    String token,
+    int operationId, {
+    double? latitude,
+    double? longitude,
+  }) async {
     final response = await http.post(
       Uri.parse(ApiConstants.checkIns),
       headers: _headers(token: token, json: true),
       body: jsonEncode({
         'OperationID': operationId,
+        // Only sent when the server's check-in radius is on.
+        if (latitude != null) 'Latitude': latitude,
+        if (longitude != null) 'Longitude': longitude,
       }),
     );
 

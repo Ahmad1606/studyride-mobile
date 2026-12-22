@@ -1,4 +1,5 @@
 /// Models for GET /api/driver/trips.
+library;
 
 int _toInt(dynamic value) {
   if (value is int) return value;

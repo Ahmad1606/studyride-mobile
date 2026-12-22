@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../app/themes/app_theme.dart';
 import '../controllers/auth_controller.dart';
@@ -169,9 +168,10 @@ class _LoginViewState extends State<LoginView> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text(
+                const Text(
                   'Forgot your password?',
-                  style: GoogleFonts.poppins(
+                  style: TextStyle(
+                    fontFamily: AppTheme.headingFont,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: navy,
@@ -183,7 +183,8 @@ class _LoginViewState extends State<LoginView> {
                       ? 'Students don\'t need a password: tap "Sign in with '
                           'UMPSA Google" and use your student Google account.'
                       : 'Contact the StudyRide admin to reset your password.',
-                  style: GoogleFonts.inter(
+                  style: const TextStyle(
+                    fontFamily: AppTheme.bodyFont,
                     fontSize: 14,
                     color: textColor,
                     height: 1.5,
@@ -203,9 +204,10 @@ class _LoginViewState extends State<LoginView> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: Text(
+                    child: const Text(
                       'Got it',
-                      style: GoogleFonts.inter(
+                      style: TextStyle(
+                        fontFamily: AppTheme.bodyFont,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
@@ -299,9 +301,10 @@ class _LoginViewState extends State<LoginView> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  const Text(
                     'StudyRide',
-                    style: GoogleFonts.poppins(
+                    style: TextStyle(
+                      fontFamily: AppTheme.headingFont,
                       fontSize: 24,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
@@ -311,7 +314,8 @@ class _LoginViewState extends State<LoginView> {
                   ),
                   Text(
                     'UMPSA Campus Shuttle',
-                    style: GoogleFonts.inter(
+                    style: TextStyle(
+                      fontFamily: AppTheme.bodyFont,
                       fontSize: 13,
                       color: Colors.white.withOpacity(0.70),
                     ),
@@ -394,7 +398,8 @@ class _LoginViewState extends State<LoginView> {
               const SizedBox(width: 8),
               Text(
                 label,
-                style: GoogleFonts.inter(
+                style: TextStyle(
+                  fontFamily: AppTheme.bodyFont,
                   fontSize: 15,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color:
@@ -418,7 +423,8 @@ class _LoginViewState extends State<LoginView> {
       children: [
         Text(
           isStudent ? 'Welcome, student' : 'Welcome, driver',
-          style: GoogleFonts.poppins(
+          style: const TextStyle(
+            fontFamily: AppTheme.headingFont,
             fontSize: 22,
             fontWeight: FontWeight.w700,
             color: navy,
@@ -430,7 +436,8 @@ class _LoginViewState extends State<LoginView> {
           isStudent
               ? 'Sign in with your UMPSA student Google account to track buses and check in.'
               : 'Sign in with the account the StudyRide admin created for you.',
-          style: GoogleFonts.inter(
+          style: const TextStyle(
+            fontFamily: AppTheme.bodyFont,
             fontSize: 14,
             color: mutedColor,
             height: 1.45,
@@ -452,18 +459,19 @@ class _LoginViewState extends State<LoginView> {
         if (isStudent) ...[
           Obx(() => _buildGoogleButton()),
           const SizedBox(height: 10),
-          Row(
+          const Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.verified_user_outlined,
                 size: 15,
                 color: mutedColor,
               ),
-              const SizedBox(width: 6),
+              SizedBox(width: 6),
               Expanded(
                 child: Text(
                   'Only @$studentDomain accounts. New students get an account automatically.',
-                  style: GoogleFonts.inter(
+                  style: TextStyle(
+                    fontFamily: AppTheme.bodyFont,
                     fontSize: 12.5,
                     color: mutedColor,
                     height: 1.4,
@@ -500,7 +508,8 @@ class _LoginViewState extends State<LoginView> {
             ),
             child: Text(
               'Forgot password?',
-              style: GoogleFonts.inter(
+              style: TextStyle(
+                fontFamily: AppTheme.bodyFont,
                 fontSize: 13.5,
                 fontWeight: FontWeight.w600,
                 color: secondaryColor,
@@ -588,9 +597,10 @@ class _LoginViewState extends State<LoginView> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Text(
+                    const Text(
                       'Sign in with UMPSA Google',
-                      style: GoogleFonts.inter(
+                      style: TextStyle(
+                        fontFamily: AppTheme.bodyFont,
                         fontSize: 15.5,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -610,7 +620,8 @@ class _LoginViewState extends State<LoginView> {
   Widget _buildLabel(String text) {
     return Text(
       text,
-      style: GoogleFonts.inter(
+      style: const TextStyle(
+        fontFamily: AppTheme.bodyFont,
         fontSize: 13.5,
         fontWeight: FontWeight.w600,
         color: textColor,
@@ -626,7 +637,8 @@ class _LoginViewState extends State<LoginView> {
   }) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: GoogleFonts.inter(fontSize: 14.5, color: mutedColor),
+      hintStyle: const TextStyle(
+          fontFamily: AppTheme.bodyFont, fontSize: 14.5, color: mutedColor),
       prefixIcon: Icon(icon, size: 21, color: mutedColor),
       suffixIcon: suffix,
       filled: true,
@@ -660,7 +672,8 @@ class _LoginViewState extends State<LoginView> {
         if (emailError != null) setState(() => emailError = null);
       },
       onSubmitted: (_) => passwordFocus.requestFocus(),
-      style: GoogleFonts.inter(fontSize: 15, color: navy),
+      style:
+          const TextStyle(fontFamily: AppTheme.bodyFont, fontSize: 15, color: navy),
       decoration: _fieldDecoration(
         hint: isStudent ? 'you@$studentDomain' : 'driver@example.com',
         icon: Icons.mail_outline_rounded,
@@ -680,7 +693,8 @@ class _LoginViewState extends State<LoginView> {
         if (passwordError != null) setState(() => passwordError = null);
       },
       onSubmitted: (_) => login(),
-      style: GoogleFonts.inter(fontSize: 15, color: navy),
+      style:
+          const TextStyle(fontFamily: AppTheme.bodyFont, fontSize: 15, color: navy),
       decoration: _fieldDecoration(
         hint: 'Enter your password',
         icon: Icons.lock_outline_rounded,
@@ -710,7 +724,10 @@ class _LoginViewState extends State<LoginView> {
           Expanded(
             child: Text(
               message,
-              style: GoogleFonts.inter(fontSize: 12.5, color: errorColor),
+              style: const TextStyle(
+                  fontFamily: AppTheme.bodyFont,
+                  fontSize: 12.5,
+                  color: errorColor),
             ),
           ),
         ],
@@ -735,9 +752,10 @@ class _LoginViewState extends State<LoginView> {
           Expanded(
             child: Text(
               message,
-              style: GoogleFonts.inter(
+              style: const TextStyle(
+                fontFamily: AppTheme.bodyFont,
                 fontSize: 13.5,
-                color: const Color(0xFF991B1B),
+                color: Color(0xFF991B1B),
                 height: 1.45,
               ),
             ),
@@ -770,7 +788,8 @@ class _LoginViewState extends State<LoginView> {
           )
         : Text(
             isStudent ? 'Sign in with email' : 'Sign in as Driver',
-            style: GoogleFonts.inter(
+            style: const TextStyle(
+              fontFamily: AppTheme.bodyFont,
               fontSize: 15.5,
               fontWeight: FontWeight.w700,
             ),
@@ -850,7 +869,8 @@ class _LoginViewState extends State<LoginView> {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Text(
             text,
-            style: GoogleFonts.inter(fontSize: 13, color: mutedColor),
+            style: const TextStyle(
+                fontFamily: AppTheme.bodyFont, fontSize: 13, color: mutedColor),
           ),
         ),
         const Expanded(child: Divider(color: borderColor, thickness: 1)),
@@ -891,7 +911,8 @@ class _LoginViewState extends State<LoginView> {
                 children: [
                   TextSpan(
                     text: '$title ',
-                    style: GoogleFonts.inter(
+                    style: const TextStyle(
+                      fontFamily: AppTheme.bodyFont,
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                       color: navy,
@@ -900,7 +921,8 @@ class _LoginViewState extends State<LoginView> {
                   ),
                   TextSpan(
                     text: message,
-                    style: GoogleFonts.inter(
+                    style: const TextStyle(
+                      fontFamily: AppTheme.bodyFont,
                       fontSize: 13.5,
                       color: textColor,
                       height: 1.45,

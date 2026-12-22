@@ -77,7 +77,7 @@ void showAnnouncementDetail(AnnouncementModel a) {
               Text(
                 a.title,
                 style: const TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: AppTheme.headingFont,
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.darkColor,
@@ -91,7 +91,7 @@ void showAnnouncementDetail(AnnouncementModel a) {
                   if (a.untilLabel != null) a.untilLabel!,
                 ].where((s) => s.isNotEmpty).join(' · '),
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: AppTheme.bodyFont,
                   fontSize: 12.5,
                   color: AppTheme.mutedColor,
                 ),
@@ -118,7 +118,7 @@ void showAnnouncementDetail(AnnouncementModel a) {
                         child: Text(
                           a.linkLabel!,
                           style: const TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: AppTheme.bodyFont,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                             color: AppTheme.textColor,
@@ -133,7 +133,7 @@ void showAnnouncementDetail(AnnouncementModel a) {
               Text(
                 a.message,
                 style: const TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: AppTheme.bodyFont,
                   fontSize: 14.5,
                   color: AppTheme.textColor,
                   height: 1.55,
@@ -157,7 +157,7 @@ void showAnnouncementDetail(AnnouncementModel a) {
                     child: const Text(
                       'Close',
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: AppTheme.bodyFont,
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
                       ),
@@ -191,7 +191,7 @@ class _Chip extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: AppTheme.bodyFont,
           fontSize: 10.5,
           fontWeight: FontWeight.w700,
           color: color,
@@ -262,7 +262,7 @@ class AnnouncementCard extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: AppTheme.bodyFont,
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: AppTheme.darkColor,
@@ -281,7 +281,7 @@ class AnnouncementCard extends StatelessWidget {
                     maxLines: compact ? 2 : 4,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: AppTheme.bodyFont,
                       fontSize: 12.5,
                       color: AppTheme.textColor,
                       height: 1.45,
@@ -295,7 +295,7 @@ class AnnouncementCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: AppTheme.bodyFont,
                       fontSize: 11.5,
                       color: AppTheme.mutedColor,
                     ),
@@ -335,7 +335,7 @@ class AnnouncementEmptyCard extends StatelessWidget {
             child: Text(
               'No announcements right now.',
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: AppTheme.bodyFont,
                 fontSize: 13,
                 color: AppTheme.mutedColor,
               ),
@@ -441,7 +441,7 @@ class _AnnouncementsViewState extends State<AnnouncementsView> {
         title: const Text(
           'Announcements',
           style: TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: AppTheme.headingFont,
             fontSize: 18,
             fontWeight: FontWeight.w700,
           ),
@@ -470,7 +470,7 @@ class _AnnouncementsViewState extends State<AnnouncementsView> {
                     controller.errorMessage.value,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: AppTheme.bodyFont,
                       fontSize: 13.5,
                       color: AppTheme.mutedColor,
                     ),
@@ -490,7 +490,7 @@ class _AnnouncementsViewState extends State<AnnouncementsView> {
                       Text(
                         'No announcements right now.',
                         style: TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: AppTheme.bodyFont,
                           fontSize: 14,
                           color: AppTheme.mutedColor,
                         ),

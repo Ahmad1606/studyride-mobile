@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,7 +16,8 @@ import '../models/announcement_model.dart';
 /// - "Seen" is kept on the phone (SharedPreferences, per user): the bell
 ///   shows a dot when a notice was published after the last time the
 ///   Announcements screen was opened. No read tracking on the server.
-class AnnouncementController extends GetxController {
+class AnnouncementController extends GetxController
+    with WidgetsBindingObserver {
   /// Finds the controller, or creates it the first time.
   static AnnouncementController get to =>
       Get.isRegistered<AnnouncementController>()
@@ -41,11 +43,32 @@ class AnnouncementController extends GetxController {
     _loadLastSeen();
     fetch();
 
+    WidgetsBinding.instance.addObserver(this);
+    _startTimer();
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
     _timer = Timer.periodic(refreshInterval, (_) => fetch(silent: true));
+  }
+
+  /// Paused while the app is in the background; refreshed on return.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      fetch(silent: true);
+      _startTimer();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      _timer?.cancel();
+      _timer = null;
+    }
   }
 
   @override
   void onClose() {
+    WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     super.onClose();
   }

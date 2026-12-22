@@ -1,6 +1,7 @@
 /// Models for the driver schedule endpoints:
 /// GET /api/driver/schedules, GET /api/driver/today,
 /// GET /api/driver/schedules/{scheduleId}, GET /api/driver/buses/available.
+library;
 
 int _toInt(dynamic value) {
   if (value is int) return value;

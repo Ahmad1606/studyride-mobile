@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
+  // ---- Fonts: change only these two lines to restyle the whole app ----
+  // null = the phone's default font (Roboto on Android).
+  // For a custom font: bundle it in pubspec.yaml, then put its name here.
+  static const String? bodyFont = null;
+  static const String? headingFont = null;
   AppTheme._();
 
   // StudyRide Brand Colors
@@ -13,6 +18,7 @@ class AppTheme {
 
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
+    fontFamily: bodyFont,
     colorScheme: ColorScheme.fromSeed(
       seedColor: primaryColor,
       primary: primaryColor,

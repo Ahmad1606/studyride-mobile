@@ -4,10 +4,12 @@ class UserModel {
   final String userName;
   final String userRole;
   final String? userContact;
-  final bool isVerify;
+
+  /// False until the first-time setup is done (name/phone; drivers also
+  /// set their own password). See SetupProfileView.
+  final bool isSetupComplete;
   final String accountStatus;
   final String? userMatricNo;
-  final String? userMatricCard;
 
   UserModel({
     required this.userID,
@@ -15,17 +17,16 @@ class UserModel {
     required this.userName,
     required this.userRole,
     this.userContact,
-    required this.isVerify,
+    this.isSetupComplete = true,
     this.accountStatus = 'Active',
     this.userMatricNo,
-    this.userMatricCard,
   });
 
   /// False when the admin has deactivated the account.
   bool get isActive => accountStatus.toLowerCase() != 'inactive';
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
-    final verify = json['IsVerify'];
+    final setup = json['IsSetupComplete'];
 
     return UserModel(
       userID: json['UserID'] is int
@@ -35,11 +36,15 @@ class UserModel {
       userName: json['UserName']?.toString() ?? '',
       userRole: json['UserRole']?.toString() ?? '',
       userContact: json['UserContact']?.toString(),
-      isVerify: verify == true || verify == 1 || verify?.toString() == '1',
+      // A user saved on the phone before this update has no IsSetupComplete:
+      // treat it as done; the server's value replaces it at the next start.
+      isSetupComplete: setup == null ||
+          setup == true ||
+          setup == 1 ||
+          setup.toString() == '1',
       // Users saved on the phone before this update have no AccountStatus.
       accountStatus: json['AccountStatus']?.toString() ?? 'Active',
       userMatricNo: json['UserMatricNo']?.toString(),
-      userMatricCard: json['UserMatricCard']?.toString(),
     );
   }
 
@@ -50,10 +55,9 @@ class UserModel {
       'UserName': userName,
       'UserRole': userRole,
       'UserContact': userContact,
-      'IsVerify': isVerify,
+      'IsSetupComplete': isSetupComplete,
       'AccountStatus': accountStatus,
       'UserMatricNo': userMatricNo,
-      'UserMatricCard': userMatricCard,
     };
   }
 }

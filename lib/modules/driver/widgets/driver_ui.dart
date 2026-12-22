@@ -2,8 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
-
+import '../../../app/themes/app_theme.dart';
 import '../models/driver_schedule_model.dart';
 import '../models/driver_trip_model.dart';
 
@@ -70,7 +69,8 @@ class DriverUi {
     Color color = DriverColors.navy,
     double? height,
   }) {
-    return GoogleFonts.poppins(
+    return TextStyle(
+      fontFamily: AppTheme.headingFont,
       fontSize: size,
       fontWeight: weight,
       color: color,
@@ -85,7 +85,8 @@ class DriverUi {
     double? letterSpacing,
     double? height,
   }) {
-    return GoogleFonts.inter(
+    return TextStyle(
+      fontFamily: AppTheme.bodyFont,
       fontSize: size,
       fontWeight: weight,
       color: color,

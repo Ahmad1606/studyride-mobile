@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../app/themes/app_theme.dart';
 import '../../../core/services/api_service.dart';
@@ -209,18 +208,20 @@ class _TripFeedbackSheetState extends State<TripFeedbackSheet> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text(
+                const Text(
                   "You've checked out",
-                  style: GoogleFonts.inter(
+                  style: TextStyle(
+                    fontFamily: AppTheme.bodyFont,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: _green,
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                const Text(
                   'How was your ride?',
-                  style: GoogleFonts.poppins(
+                  style: TextStyle(
+                    fontFamily: AppTheme.headingFont,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.darkColor,
@@ -230,7 +231,8 @@ class _TripFeedbackSheetState extends State<TripFeedbackSheet> {
                   const SizedBox(height: 2),
                   Text(
                     widget.busLabel!,
-                    style: GoogleFonts.inter(
+                    style: const TextStyle(
+                      fontFamily: AppTheme.bodyFont,
                       fontSize: 12,
                       color: AppTheme.mutedColor,
                     ),
@@ -259,7 +261,8 @@ class _TripFeedbackSheetState extends State<TripFeedbackSheet> {
                 const SizedBox(height: 6),
                 Text(
                   _label(_rating),
-                  style: GoogleFonts.inter(
+                  style: TextStyle(
+                    fontFamily: AppTheme.bodyFont,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                     color: _rating > 0
@@ -282,13 +285,15 @@ class _TripFeedbackSheetState extends State<TripFeedbackSheet> {
                     maxLines: 4,
                     maxLength: 180,
                     textCapitalization: TextCapitalization.sentences,
-                    style: GoogleFonts.inter(
+                    style: const TextStyle(
+                      fontFamily: AppTheme.bodyFont,
                       fontSize: 13.5,
                       color: AppTheme.darkColor,
                     ),
                     decoration: InputDecoration(
                       hintText: 'Add a comment (optional)',
-                      hintStyle: GoogleFonts.inter(
+                      hintStyle: const TextStyle(
+                        fontFamily: AppTheme.bodyFont,
                         fontSize: 13,
                         color: AppTheme.mutedColor,
                       ),
@@ -319,24 +324,27 @@ class _TripFeedbackSheetState extends State<TripFeedbackSheet> {
                   children: [
                     TextButton(
                       onPressed: _submitting ? null : _close,
-                      child: Text(
+                      child: const Text(
                         'Skip',
-                        style: GoogleFonts.inter(
+                        style: TextStyle(
+                          fontFamily: AppTheme.bodyFont,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: AppTheme.mutedColor,
                         ),
                       ),
                     ),
-                    Text(
+                    const Text(
                       '·',
-                      style: GoogleFonts.inter(color: _faint),
+                      style: TextStyle(
+                          fontFamily: AppTheme.bodyFont, color: _faint),
                     ),
                     TextButton(
                       onPressed: _submitting ? null : _openReport,
-                      child: Text(
+                      child: const Text(
                         'Report an issue',
-                        style: GoogleFonts.inter(
+                        style: TextStyle(
+                          fontFamily: AppTheme.bodyFont,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: AppTheme.primaryColor,
@@ -375,7 +383,8 @@ class _TripFeedbackSheetState extends State<TripFeedbackSheet> {
         ),
         child: Text(
           tag,
-          style: GoogleFonts.inter(
+          style: TextStyle(
+            fontFamily: AppTheme.bodyFont,
             fontSize: 12,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             color: selected ? Colors.white : AppTheme.textColor,
@@ -421,9 +430,10 @@ class _TripFeedbackSheetState extends State<TripFeedbackSheet> {
                       color: Colors.white,
                     ),
                   )
-                : Text(
+                : const Text(
                     'Submit Rating',
-                    style: GoogleFonts.inter(
+                    style: TextStyle(
+                      fontFamily: AppTheme.bodyFont,
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                       color: Colors.white,

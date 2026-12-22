@@ -197,8 +197,8 @@ class AssignedRouteView extends StatelessWidget {
             }),
           ),
           // OpenStreetMap requires visible attribution.
-          SimpleAttributionWidget(
-            source: const Text('OpenStreetMap contributors'),
+          const SimpleAttributionWidget(
+            source: Text('OpenStreetMap contributors'),
           ),
         ],
       );

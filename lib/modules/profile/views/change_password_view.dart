@@ -75,7 +75,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
         title: const Text(
           'Change Password',
           style: TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: AppTheme.headingFont,
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: AppTheme.darkColor,
@@ -164,7 +164,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                 const Text(
                   'Password must contain at least 8 characters.',
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: AppTheme.bodyFont,
                     fontSize: 11,
                     color: AppTheme.mutedColor,
                   ),
@@ -201,7 +201,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                           : const Text(
                               'Change Password',
                               style: TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: AppTheme.bodyFont,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
@@ -250,7 +250,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
             child: Text(
               'Choose a strong password that you do not use for other accounts.',
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: AppTheme.bodyFont,
                 fontSize: 12,
                 height: 1.4,
                 color: AppTheme.textColor,
@@ -266,7 +266,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
     return Text(
       label,
       style: const TextStyle(
-        fontFamily: 'Inter',
+        fontFamily: AppTheme.bodyFont,
         fontSize: 12,
         fontWeight: FontWeight.w600,
         color: AppTheme.darkColor,
@@ -286,7 +286,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
       obscureText: obscureText,
       validator: validator,
       style: const TextStyle(
-        fontFamily: 'Inter',
+        fontFamily: AppTheme.bodyFont,
         fontSize: 13,
         color: AppTheme.darkColor,
       ),

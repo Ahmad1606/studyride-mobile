@@ -11,6 +11,7 @@ class AppRoutes {
   static const String liveTrack = '/live-track';
   static const String editProfile = '/edit-profile';
   static const String changePassword = '/change-password';
+  static const String setupProfile = '/setup-profile';
 
   // Bus driver
   static const String driverHome = '/driver-home';

@@ -109,7 +109,7 @@ class BusRouteView extends StatelessWidget {
               title,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontFamily: 'Poppins',
+                fontFamily: AppTheme.headingFont,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.darkColor,
@@ -120,7 +120,7 @@ class BusRouteView extends StatelessWidget {
               subtitle,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: AppTheme.bodyFont,
                 fontSize: 12,
                 color: AppTheme.mutedColor,
               ),
@@ -134,7 +134,7 @@ class BusRouteView extends StatelessWidget {
               child: const Text(
                 'Try again',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: AppTheme.bodyFont,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -176,7 +176,7 @@ class BusRouteView extends StatelessWidget {
           const Text(
             'Bus Routes',
             style: TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: AppTheme.headingFont,
               fontSize: 20,
               fontWeight: FontWeight.w700,
               color: Colors.white,
@@ -188,7 +188,7 @@ class BusRouteView extends StatelessWidget {
                 ? 'Campus routes, stops and timetables'
                 : '${count == 1 ? '1 route' : '$count routes'} · tap one for stops and times',
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: AppTheme.bodyFont,
               fontSize: 12,
               color: Colors.white38,
             ),
@@ -358,7 +358,7 @@ class BusRouteView extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: AppTheme.headingFont,
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: AppTheme.darkColor,
@@ -383,7 +383,7 @@ class BusRouteView extends StatelessWidget {
               child: const Text(
                 '● Live · Track',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: AppTheme.bodyFont,
                   fontSize: 10.5,
                   fontWeight: FontWeight.w800,
                   color: Colors.white,
@@ -404,7 +404,7 @@ class BusRouteView extends StatelessWidget {
             child: Text(
               line.daysLabelText,
               style: TextStyle(
-                fontFamily: 'Poppins',
+                fontFamily: AppTheme.headingFont,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w800,
                 color: color,
@@ -440,7 +440,7 @@ class BusRouteView extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: AppTheme.bodyFont,
             fontSize: 11,
             color: AppTheme.mutedColor,
           ),
@@ -481,7 +481,7 @@ class BusRouteView extends StatelessWidget {
                     child: Text(
                       p.label,
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: AppTheme.bodyFont,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: p.includesToday ? color : AppTheme.darkColor,
@@ -492,7 +492,7 @@ class BusRouteView extends StatelessWidget {
                     child: Text(
                       p.timesLabel,
                       style: const TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: AppTheme.bodyFont,
                         fontSize: 11,
                         color: AppTheme.textColor,
                         height: 1.35,
@@ -508,7 +508,7 @@ class BusRouteView extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: AppTheme.bodyFont,
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
               color: nextToday ? color : AppTheme.darkColor,
@@ -546,7 +546,7 @@ class BusRouteView extends StatelessWidget {
                 child: Text(
                   bus,
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: AppTheme.bodyFont,
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
                     color: color,
@@ -563,7 +563,7 @@ class BusRouteView extends StatelessWidget {
             const Text(
               'View route',
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: AppTheme.bodyFont,
                 fontSize: 11,
                 color: AppTheme.mutedColor,
               ),

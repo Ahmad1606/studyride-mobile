@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../app/themes/app_theme.dart';
 import '../controllers/report_feedback_controller.dart';
@@ -57,7 +56,7 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
             Expanded(
               child: Obx(() {
                 if (c.isLoading.value && c.trips.isEmpty && c.history.isEmpty) {
-                  return Center(
+                  return const Center(
                     child: CircularProgressIndicator(
                       color: AppTheme.primaryColor,
                     ),
@@ -153,9 +152,10 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'Report & Feedback',
-                  style: GoogleFonts.poppins(
+                  style: TextStyle(
+                    fontFamily: AppTheme.headingFont,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
@@ -164,7 +164,8 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
                 const SizedBox(height: 2),
                 Text(
                   'Help us improve your rides',
-                  style: GoogleFonts.inter(
+                  style: TextStyle(
+                    fontFamily: AppTheme.bodyFont,
                     fontSize: 11.5,
                     color: Colors.white.withOpacity(0.6),
                   ),
@@ -176,7 +177,7 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
+              gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [AppTheme.primaryColor, AppTheme.secondaryColor],
@@ -225,7 +226,8 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
         children: [
           Text(
             title,
-            style: GoogleFonts.poppins(
+            style: const TextStyle(
+              fontFamily: AppTheme.headingFont,
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: AppTheme.darkColor,
@@ -235,7 +237,8 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
           if (trailing != null)
             Text(
               trailing,
-              style: GoogleFonts.inter(
+              style: const TextStyle(
+                fontFamily: AppTheme.bodyFont,
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
                 color: AppTheme.mutedColor,
@@ -260,14 +263,16 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
           Expanded(
             child: Text(
               message,
-              style: GoogleFonts.inter(fontSize: 12.5, color: _red),
+              style: const TextStyle(
+                  fontFamily: AppTheme.bodyFont, fontSize: 12.5, color: _red),
             ),
           ),
           TextButton(
             onPressed: () => c.loadAll(),
-            child: Text(
+            child: const Text(
               'Retry',
-              style: GoogleFonts.inter(
+              style: TextStyle(
+                fontFamily: AppTheme.bodyFont,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
                 color: _red,
@@ -343,7 +348,8 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
               const SizedBox(width: 6),
               Text(
                 label,
-                style: GoogleFonts.inter(
+                style: TextStyle(
+                  fontFamily: AppTheme.bodyFont,
                   fontSize: 13,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: selected ? AppTheme.darkColor : AppTheme.mutedColor,
@@ -393,7 +399,8 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
                     const SizedBox(width: 6),
                     Text(
                       type,
-                      style: GoogleFonts.inter(
+                      style: TextStyle(
+                        fontFamily: AppTheme.bodyFont,
                         fontSize: 12.5,
                         fontWeight:
                             selected ? FontWeight.w700 : FontWeight.w500,
@@ -446,11 +453,12 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
           ),
         ),
         if (trips.isEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
+          const Padding(
+            padding: EdgeInsets.only(top: 10),
             child: Text(
               'No trips yet. Check in to a bus to rate a trip. You can still send general feedback.',
-              style: GoogleFonts.inter(
+              style: TextStyle(
+                fontFamily: AppTheme.bodyFont,
                 fontSize: 11.5,
                 color: AppTheme.mutedColor,
               ),
@@ -487,7 +495,7 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
 
   Widget _selectedCheck(bool selected) {
     return selected
-        ? Icon(Icons.check_circle_rounded,
+        ? const Icon(Icons.check_circle_rounded,
             size: 18, color: AppTheme.primaryColor)
         : const SizedBox(width: 18, height: 18);
   }
@@ -505,7 +513,7 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
                 color: AppTheme.primaryColor.withOpacity(0.12),
                 borderRadius: BorderRadius.circular(9),
               ),
-              child: Icon(
+              child: const Icon(
                 Icons.chat_bubble_outline_rounded,
                 size: 15,
                 color: AppTheme.primaryColor,
@@ -516,20 +524,22 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
           ],
         ),
         const Spacer(),
-        Text(
+        const Text(
           'General',
-          style: GoogleFonts.poppins(
+          style: TextStyle(
+            fontFamily: AppTheme.headingFont,
             fontSize: 13,
             fontWeight: FontWeight.w700,
             color: AppTheme.darkColor,
           ),
         ),
         const SizedBox(height: 2),
-        Text(
+        const Text(
           'Not about a specific trip',
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.inter(
+          style: TextStyle(
+            fontFamily: AppTheme.bodyFont,
             fontSize: 11,
             color: AppTheme.mutedColor,
           ),
@@ -552,7 +562,8 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
               ),
               child: Text(
                 trip.shortLabel.isEmpty ? 'Trip' : trip.shortLabel,
-                style: GoogleFonts.poppins(
+                style: const TextStyle(
+                  fontFamily: AppTheme.headingFont,
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.primaryColor,
@@ -568,7 +579,8 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
           trip.busLabel.isEmpty ? 'Bus' : trip.busLabel,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.poppins(
+          style: const TextStyle(
+            fontFamily: AppTheme.headingFont,
             fontSize: 13,
             fontWeight: FontWeight.w700,
             color: AppTheme.darkColor,
@@ -579,7 +591,8 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
           trip.scheduleName,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.inter(
+          style: const TextStyle(
+            fontFamily: AppTheme.bodyFont,
             fontSize: 11.5,
             color: AppTheme.textColor,
           ),
@@ -592,7 +605,8 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
                 trip.whenLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.inter(
+                style: const TextStyle(
+                  fontFamily: AppTheme.bodyFont,
                   fontSize: 10.5,
                   color: AppTheme.mutedColor,
                 ),
@@ -601,9 +615,10 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
             if (trip.hasRated) ...[
               const Icon(Icons.star_rounded, size: 12, color: _amber),
               const SizedBox(width: 2),
-              Text(
+              const Text(
                 'Rated',
-                style: GoogleFonts.inter(
+                style: TextStyle(
+                  fontFamily: AppTheme.bodyFont,
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
                   color: _green,
@@ -643,9 +658,10 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
       child: Column(
         children: [
-          Text(
+          const Text(
             'Rate this trip',
-            style: GoogleFonts.poppins(
+            style: TextStyle(
+              fontFamily: AppTheme.headingFont,
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: AppTheme.darkColor,
@@ -657,7 +673,8 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
                 ? 'How was your ride?'
                 : 'How was your ride on ${trip.busPlateNo} · ${trip.shortLabel}?',
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(
+            style: const TextStyle(
+              fontFamily: AppTheme.bodyFont,
               fontSize: 12,
               color: AppTheme.mutedColor,
             ),
@@ -683,7 +700,8 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
           const SizedBox(height: 8),
           Text(
             _ratingLabel(value),
-            style: GoogleFonts.inter(
+            style: TextStyle(
+              fontFamily: AppTheme.bodyFont,
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: value > 0 ? const Color(0xFFD97706) : AppTheme.mutedColor,
@@ -701,15 +719,16 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
         color: const Color(0xFFDCFDF5),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Row(
+      child: const Row(
         children: [
-          const Icon(Icons.check_circle_outline_rounded,
+          Icon(Icons.check_circle_outline_rounded,
               color: _green, size: 20),
-          const SizedBox(width: 10),
+          SizedBox(width: 10),
           Expanded(
             child: Text(
               "You've already rated this trip. You can still send a comment.",
-              style: GoogleFonts.inter(fontSize: 12.5, color: _green),
+              style: TextStyle(
+                  fontFamily: AppTheme.bodyFont, fontSize: 12.5, color: _green),
             ),
           ),
         ],
@@ -728,7 +747,8 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
         children: [
           Text(
             report ? 'Describe the issue' : 'Your feedback',
-            style: GoogleFonts.poppins(
+            style: const TextStyle(
+              fontFamily: AppTheme.headingFont,
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: AppTheme.darkColor,
@@ -741,12 +761,16 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
             maxLines: 6,
             maxLength: ReportFeedbackController.maxLength,
             textCapitalization: TextCapitalization.sentences,
-            style: GoogleFonts.inter(fontSize: 14, color: AppTheme.darkColor),
+            style: const TextStyle(
+                fontFamily: AppTheme.bodyFont,
+                fontSize: 14,
+                color: AppTheme.darkColor),
             decoration: InputDecoration(
               hintText: report
                   ? 'What happened? Include the stop or time if you can.'
                   : 'Tell us what went well or what we can improve…',
-              hintStyle: GoogleFonts.inter(
+              hintStyle: const TextStyle(
+                fontFamily: AppTheme.bodyFont,
                 fontSize: 13,
                 color: AppTheme.mutedColor,
               ),
@@ -761,7 +785,7 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
                 borderSide:
-                    BorderSide(color: AppTheme.primaryColor, width: 1.5),
+                    const BorderSide(color: AppTheme.primaryColor, width: 1.5),
               ),
             ),
           ),
@@ -770,7 +794,8 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
             alignment: Alignment.centerRight,
             child: Text(
               '${c.descriptionLength.value}/${ReportFeedbackController.maxLength}',
-              style: GoogleFonts.inter(
+              style: const TextStyle(
+                fontFamily: AppTheme.bodyFont,
                 fontSize: 10.5,
                 color: AppTheme.mutedColor,
               ),
@@ -797,7 +822,7 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
       child: Container(
         height: 52,
         decoration: BoxDecoration(
-          gradient: LinearGradient(
+          gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [AppTheme.primaryColor, AppTheme.secondaryColor],
@@ -829,7 +854,8 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
                     const SizedBox(width: 8),
                     Text(
                       label,
-                      style: GoogleFonts.inter(
+                      style: const TextStyle(
+                        fontFamily: AppTheme.bodyFont,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: Colors.white,
@@ -864,26 +890,28 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
                     color: AppTheme.primaryColor.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Icon(
+                  child: const Icon(
                     Icons.inbox_outlined,
                     size: 30,
                     color: AppTheme.primaryColor,
                   ),
                 ),
                 const SizedBox(height: 12),
-                Text(
+                const Text(
                   'No submissions yet',
-                  style: GoogleFonts.poppins(
+                  style: TextStyle(
+                    fontFamily: AppTheme.headingFont,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.darkColor,
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                const Text(
                   'Your reports and feedback will appear here.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.inter(
+                  style: TextStyle(
+                    fontFamily: AppTheme.bodyFont,
                     fontSize: 12,
                     color: AppTheme.mutedColor,
                   ),
@@ -935,7 +963,8 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
                         item.type,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.poppins(
+                        style: const TextStyle(
+                          fontFamily: AppTheme.headingFont,
                           fontSize: 13.5,
                           fontWeight: FontWeight.w700,
                           color: AppTheme.darkColor,
@@ -945,7 +974,8 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
                     const SizedBox(width: 8),
                     Text(
                       item.whenLabel,
-                      style: GoogleFonts.inter(
+                      style: const TextStyle(
+                        fontFamily: AppTheme.bodyFont,
                         fontSize: 10.5,
                         color: AppTheme.mutedColor,
                       ),
@@ -972,7 +1002,8 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
                   item.description,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.inter(
+                  style: const TextStyle(
+                    fontFamily: AppTheme.bodyFont,
                     fontSize: 12.5,
                     height: 1.4,
                     color: AppTheme.textColor,
@@ -982,7 +1013,7 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Icon(Icons.directions_bus_outlined,
+                      const Icon(Icons.directions_bus_outlined,
                           size: 13, color: AppTheme.mutedColor),
                       const SizedBox(width: 4),
                       Expanded(
@@ -990,7 +1021,8 @@ class _ReportFeedbackViewState extends State<ReportFeedbackView> {
                           item.tripLabel,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.inter(
+                          style: const TextStyle(
+                            fontFamily: AppTheme.bodyFont,
                             fontSize: 11,
                             color: AppTheme.mutedColor,
                           ),
