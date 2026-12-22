@@ -9,7 +9,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../constans/api_constants.dart';
+import '../constants/api_constants.dart';
 
 /// Driver GPS sharing in an Android foreground service.
 ///

@@ -1,20 +1,20 @@
 import 'package:get/get.dart';
 
 import 'app_routes.dart';
-import '../../modules/splash/views/splash_view.dart';
-import '../../modules/auth/views/login_view.dart';
-import '../../modules/auth/bindings/auth_binding.dart';
+import '../../views/common/splash_view.dart';
+import '../../views/common/login_view.dart';
+import '../../bindings/auth_binding.dart';
 
-import '../../modules/home/views/home_view.dart';
-import '../../modules/profile/views/profile_view.dart';
-import '../../modules/schedule/views/schedule_view.dart';
-import '../../modules/bus_route/views/bus_route_view.dart';
-import '../../modules/bus/views/live_track_view.dart';
-import '../../modules/profile/views/edit_profile_view.dart';
-import '../../modules/profile/views/change_password_view.dart';
-import '../../modules/profile/views/setup_profile_view.dart';
-import '../../modules/driver/controllers/driver_controller.dart';
-import '../../modules/driver/views/driver_main_view.dart';
+import '../../views/student/home_view.dart';
+import '../../views/student/profile_view.dart';
+import '../../views/student/schedule_view.dart';
+import '../../views/student/bus_route_view.dart';
+import '../../views/student/live_track_view.dart';
+import '../../views/common/edit_profile_view.dart';
+import '../../views/common/change_password_view.dart';
+import '../../views/common/setup_profile_view.dart';
+import '../../controllers/driver/driver_controller.dart';
+import '../../views/driver/driver_main_view.dart';
 
 class AppPages {
   AppPages._();
