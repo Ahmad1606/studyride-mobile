@@ -5,7 +5,7 @@ import '../../controllers/common/announcement_controller.dart';
 import '../common/announcements_view.dart';
 import '../../controllers/common/auth_controller.dart';
 import '../../controllers/driver/driver_controller.dart';
-import '../../widgets/driver/driver_placeholders.dart';
+
 import '../../models/driver_schedule_model.dart';
 import '../../widgets/driver/driver_ui.dart';
 import 'assigned_bus_view.dart';
@@ -110,7 +110,7 @@ class DriverHomeView extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '$employeeId · ${DriverPlaceholders.department}',
+                      '$employeeId · Bus Driver',
                       style: DriverUi.inter(
                         11.5,
                         color: Colors.white.withOpacity(0.40),

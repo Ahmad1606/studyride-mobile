@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/driver/driver_controller.dart';
-import '../../widgets/driver/driver_placeholders.dart';
 import '../../models/driver_schedule_model.dart';
 import '../../widgets/driver/driver_ui.dart';
 
@@ -62,6 +61,7 @@ class AssignedBusView extends StatelessWidget {
                             _buildBusVisual(
                               plate: bus.plateNo,
                               capacity: bus.capacity,
+                              status: bus.statusLabel,
                             ),
                             const SizedBox(height: 16),
                             const DriverSectionTitle('Vehicle Details'),
@@ -78,15 +78,6 @@ class AssignedBusView extends StatelessWidget {
                               if (bus.note != null &&
                                   bus.note!.trim().isNotEmpty)
                                 ('Note', bus.note!.trim()),
-                              ('Fuel Type', DriverPlaceholders.fuelType),
-                              (
-                                'Last Serviced',
-                                DriverPlaceholders.lastServiced
-                              ),
-                              (
-                                'Next Service Due',
-                                DriverPlaceholders.nextServiceDue
-                              ),
                             ]),
                           ],
                         ),
@@ -140,6 +131,7 @@ class AssignedBusView extends StatelessWidget {
   Widget _buildBusVisual({
     required String plate,
     required int capacity,
+    required String status,
   }) {
     return Container(
       decoration: DriverUi.card(),
@@ -171,7 +163,7 @@ class AssignedBusView extends StatelessWidget {
             child: Row(
               children: [
                 _buildStripItem('Plate', plate),
-                _buildStripItem('Year', DriverPlaceholders.busYear),
+                _buildStripItem('Status', status),
                 _buildStripItem(
                   'Capacity',
                   capacity <= 0 ? 'No limit' : '$capacity',

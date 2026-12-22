@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
-
 import '../../controllers/driver/driver_controller.dart';
-import '../../widgets/driver/driver_placeholders.dart';
 import '../../models/driver_schedule_model.dart';
 import '../../widgets/driver/driver_ui.dart';
 
@@ -59,10 +57,6 @@ class AssignedRouteView extends StatelessWidget {
                         ),
                         const SizedBox(height: 16),
                         _buildSummary(schedule),
-                        const SizedBox(height: 16),
-                        const DriverSectionTitle('Driver Notes'),
-                        const SizedBox(height: 10),
-                        _buildNotes(),
                         const SizedBox(height: 16),
                         DriverSectionTitle(
                           'Stop Sequence',
@@ -228,7 +222,7 @@ class AssignedRouteView extends StatelessWidget {
         children: [
           _buildSummaryItem('First Trip', schedule.startLabel),
           _buildSummaryItem('Last Trip', schedule.endLabel),
-          _buildSummaryItem('Frequency', DriverPlaceholders.frequency),
+          _buildSummaryItem('Stops', '${schedule.stops.length}'),
           _buildSummaryItem('Duration', schedule.durationLabel),
         ],
       ),
@@ -251,54 +245,6 @@ class AssignedRouteView extends StatelessWidget {
             style: DriverUi.inter(10, color: DriverColors.muted),
           ),
         ],
-      ),
-    );
-  }
-
-  // ============================================================
-  // DRIVER NOTES (static placeholder)
-  // ============================================================
-
-  Widget _buildNotes() {
-    const notes = DriverPlaceholders.driverNotes;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: DriverUi.card(),
-      child: Column(
-        children: List.generate(notes.length, (index) {
-          final (text, urgent) = notes[index];
-          final Color color = urgent ? DriverColors.warning : DriverColors.text;
-
-          return Padding(
-            padding:
-                EdgeInsets.only(bottom: index == notes.length - 1 ? 0 : 12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  urgent
-                      ? Icons.warning_amber_rounded
-                      : Icons.info_outline_rounded,
-                  size: 18,
-                  color: urgent ? DriverColors.warning : DriverColors.muted,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    text,
-                    style: DriverUi.inter(
-                      12,
-                      weight: urgent ? FontWeight.w600 : FontWeight.w400,
-                      color: color,
-                      height: 1.4,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }),
       ),
     );
   }

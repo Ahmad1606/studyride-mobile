@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import '../../app/routes/app_routes.dart';
 import '../../controllers/common/auth_controller.dart';
 import '../../controllers/driver/driver_controller.dart';
-import '../../widgets/driver/driver_placeholders.dart';
 import '../../widgets/driver/driver_ui.dart';
 
 /// Driver Profile tab (driver design spec, section 10).
@@ -278,7 +277,7 @@ class DriverProfileView extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '$employeeId · ${DriverPlaceholders.department}',
+            '$employeeId · Bus Driver',
             style: DriverUi.inter(
               11.5,
               color: Colors.white.withOpacity(0.55),
