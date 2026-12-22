@@ -7,24 +7,26 @@ import '../../models/driver_schedule_model.dart';
 import '../../models/driver_trip_model.dart';
 
 /// Driver design colours (driver design spec, section 1).
+/// Driver palette = the app palette (AppTheme). Kept only so the driver
+/// screens don't change yet; removed when driver_ui.dart is split.
 class DriverColors {
   DriverColors._();
 
-  static const Color primary = Color(0xFF08BBD0);
-  static const Color secondary = Color(0xFF2C7C96);
-  static const Color navy = Color(0xFF17253A);
-  static const Color navyVariant = Color(0xFF1E3A56);
-  static const Color text = Color(0xFF4B5A70);
-  static const Color muted = Color(0xFF8994A5);
-  static const Color extraLight = Color(0xFFC4CBD6);
-  static const Color background = Color(0xFFF5F7F9);
-  static const Color border = Color(0xFFE2E8F0);
-  static const Color success = Color(0xFF059669);
-  static const Color live = Color(0xFF22C55E);
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color error = Color(0xFFDC2626);
-  static const Color routeBlue = Color(0xFF3B82F6);
-  static const Color purple = Color(0xFF8B5CF6);
+  static const Color primary = AppTheme.primaryColor;
+  static const Color secondary = AppTheme.secondaryColor;
+  static const Color navy = AppTheme.darkColor;
+  static const Color navyVariant = AppTheme.heroColor;
+  static const Color text = AppTheme.textColor;
+  static const Color muted = AppTheme.mutedColor;
+  static const Color extraLight = AppTheme.faintColor;
+  static const Color background = AppTheme.backgroundColor;
+  static const Color border = AppTheme.borderColor;
+  static const Color success = AppTheme.successColor;
+  static const Color live = AppTheme.liveDotColor;
+  static const Color warning = AppTheme.warningColor;
+  static const Color error = AppTheme.errorColor;
+  static const Color routeBlue = AppTheme.infoColor;
+  static const Color purple = AppTheme.accentColor;
 }
 
 class DriverUi {

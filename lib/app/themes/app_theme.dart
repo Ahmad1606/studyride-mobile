@@ -8,13 +8,37 @@ class AppTheme {
   static const String? headingFont = null;
   AppTheme._();
 
-  // StudyRide Brand Colors
+  // ---- Colours: the only place colours are defined ----
+
+  // Brand
   static const Color primaryColor = Color(0xFF08BBD0);
   static const Color secondaryColor = Color(0xFF2C7C96);
-  static const Color darkColor = Color(0xFF17253A);
-  static const Color textColor = Color(0xFF4B5A70);
-  static const Color mutedColor = Color(0xFF8994A5);
-  static const Color backgroundColor = Color(0xFFF5F7F9);
+
+  // Text
+  static const Color darkColor = Color(0xFF17253A); // titles
+  static const Color textColor = Color(0xFF4B5A70); // body text
+  static const Color mutedColor = Color(0xFF8994A5); // secondary text
+  static const Color faintColor =
+      Color(0xFFC4CBD6); // hints, chevrons, disabled
+
+  // Surfaces
+  static const Color backgroundColor = Color(0xFFF5F7F9); // page background
+  static const Color fieldColor = Color(0xFFEFF2F5); // read-only inputs, chips
+  static const Color borderColor = Color(0xFFE2E8F0); // borders, dividers
+  static const Color heroColor = Color(0xFF1E3A56); // dark header cards
+
+  // Status
+  static const Color successColor = Color(0xFF059669); // on time, verified
+  static const Color successSoft = Color(0xFFDCFDF5);
+  static const Color liveDotColor = Color(0xFF22C55E); // pulsing live dot only
+  static const Color warningColor = Color(0xFFF59E0B); // late, pending, ratings
+  static const Color warningSoft = Color(0xFFFEF3C7);
+  static const Color warningDarkColor = Color(0xFFD97706); // offline, no GPS
+  static const Color errorColor = Color(0xFFDC2626); // cancelled, errors
+  static const Color errorSoft = Color(0xFFFEE2E2);
+  static const Color infoColor = Color(0xFF3B82F6); // next bus, route line
+  static const Color infoSoft = Color(0xFFEFF6FF);
+  static const Color accentColor = Color(0xFF8B5CF6); // purple route accent
 
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
