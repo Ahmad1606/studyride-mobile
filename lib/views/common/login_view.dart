@@ -12,7 +12,7 @@ import '../../widgets/common/login/login_header.dart';
 import '../../widgets/common/login/login_sign_in_button.dart';
 import '../../widgets/common/login/login_style.dart';
 
-/// Sign in: students with UMPSA Google (or email), drivers with the
+/// Sign in: students with UMPSA Google only, drivers with the
 /// email and password the admin created. Pieces are in widgets/common/login.
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -87,12 +87,12 @@ class _LoginViewState extends State<LoginView> {
     final success = await authController.login(
       email: email,
       password: password,
-      role: isStudent ? 'student' : 'bus_driver',
+      role: 'bus_driver', // only drivers use the email form
     );
 
     if (!success || !mounted) return;
 
-    // Students -> /home, bus drivers -> /driver-home.
+    // Bus drivers -> /driver-home.
     Get.offAllNamed(authController.homeRoute);
   }
 
@@ -159,6 +159,7 @@ class _LoginViewState extends State<LoginView> {
         // Server errors (wrong password, wrong domain, deactivated ...).
         LoginErrorBanner(auth: authController),
 
+        // Students sign in with UMPSA Google only.
         if (isStudent) ...[
           LoginGoogleButton(auth: authController, onPressed: signInWithGoogle),
           const SizedBox(height: 10),
@@ -183,73 +184,68 @@ class _LoginViewState extends State<LoginView> {
             ],
           ),
           const SizedBox(height: 22),
-          const LoginDivider('or sign in with email'),
-          const SizedBox(height: 20),
         ],
 
-        const LoginFieldLabel('Email'),
-        const SizedBox(height: 8),
-        LoginEmailField(
-          controller: emailController,
-          hint: isStudent
-              ? 'you@${LoginStyle.studentDomain}'
-              : 'driver@example.com',
-          error: emailError,
-          accent: primaryColor,
-          onChanged: (_) {
-            if (emailError != null) setState(() => emailError = null);
-          },
-          onSubmitted: (_) => passwordFocus.requestFocus(),
-        ),
-        if (emailError != null) LoginFieldError(emailError!),
-        const SizedBox(height: 16),
+        // Drivers sign in with the email and password from the admin.
+        if (!isStudent) ...[
+          const LoginFieldLabel('Email'),
+          const SizedBox(height: 8),
+          LoginEmailField(
+            controller: emailController,
+            hint: 'driver@example.com',
+            error: emailError,
+            accent: primaryColor,
+            onChanged: (_) {
+              if (emailError != null) setState(() => emailError = null);
+            },
+            onSubmitted: (_) => passwordFocus.requestFocus(),
+          ),
+          if (emailError != null) LoginFieldError(emailError!),
+          const SizedBox(height: 16),
 
-        const LoginFieldLabel('Password'),
-        const SizedBox(height: 8),
-        LoginPasswordField(
-          controller: passwordController,
-          focusNode: passwordFocus,
-          obscure: obscurePassword,
-          error: passwordError,
-          accent: primaryColor,
-          onToggleObscure: () =>
-              setState(() => obscurePassword = !obscurePassword),
-          onChanged: (_) {
-            if (passwordError != null) setState(() => passwordError = null);
-          },
-          onSubmitted: (_) => login(),
-        ),
-        if (passwordError != null) LoginFieldError(passwordError!),
-        const SizedBox(height: 10),
+          const LoginFieldLabel('Password'),
+          const SizedBox(height: 8),
+          LoginPasswordField(
+            controller: passwordController,
+            focusNode: passwordFocus,
+            obscure: obscurePassword,
+            error: passwordError,
+            accent: primaryColor,
+            onToggleObscure: () =>
+                setState(() => obscurePassword = !obscurePassword),
+            onChanged: (_) {
+              if (passwordError != null) setState(() => passwordError = null);
+            },
+            onSubmitted: (_) => login(),
+          ),
+          if (passwordError != null) LoginFieldError(passwordError!),
+          const SizedBox(height: 10),
 
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton(
-            onPressed: () =>
-                showForgotPasswordSheet(context, isStudent: isStudent),
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: Text(
-              'Forgot password?',
-              style: AppTheme.body(
-                13.5,
-                weight: FontWeight.w600,
-                color: secondaryColor,
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => showForgotPasswordSheet(context),
+              style: TextButton.styleFrom(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(
+                'Forgot password?',
+                style: AppTheme.body(
+                  13.5,
+                  weight: FontWeight.w600,
+                  color: secondaryColor,
+                ),
               ),
             ),
           ),
-        ),
-        const SizedBox(height: 14),
+          const SizedBox(height: 14),
 
-        LoginSignInButton(
-          auth: authController,
-          isStudent: isStudent,
-          onPressed: login,
-        ),
-        const SizedBox(height: 22),
+          LoginSignInButton(auth: authController, onPressed: login),
+          const SizedBox(height: 22),
+        ],
 
         LoginFooterNote(isStudent: isStudent),
       ],

@@ -3,30 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../app/themes/app_theme.dart';
 import 'login_style.dart';
 
-/// "──── or sign in with email ────"
-class LoginDivider extends StatelessWidget {
-  final String text;
-
-  const LoginDivider(this.text, {super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const Expanded(child: Divider(color: AppTheme.borderColor, thickness: 1)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Text(
-            text,
-            style: AppTheme.body(13, color: AppTheme.mutedColor),
-          ),
-        ),
-        const Expanded(child: Divider(color: AppTheme.borderColor, thickness: 1)),
-      ],
-    );
-  }
-}
-
 /// "New student?" / "No driver account?" note at the bottom.
 class LoginFooterNote extends StatelessWidget {
   final bool isStudent;

@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../app/themes/app_theme.dart';
 import 'login_style.dart';
 
-/// "Forgot your password?": students use Google, drivers ask the admin.
-void showForgotPasswordSheet(BuildContext context, {required bool isStudent}) {
-  final Color primary = LoginStyle.primary(isStudent);
-  final Color secondary = LoginStyle.secondary(isStudent);
+/// "Forgot your password?" (drivers only; students sign in with Google).
+void showForgotPasswordSheet(BuildContext context) {
+  const Color primary = LoginStyle.driverPrimary;
+  const Color secondary = LoginStyle.driverSecondary;
 
   showModalBottomSheet(
     context: context,
@@ -50,10 +50,7 @@ void showForgotPasswordSheet(BuildContext context, {required bool isStudent}) {
               Text('Forgot your password?', style: AppTheme.heading(18)),
               const SizedBox(height: 6),
               Text(
-                isStudent
-                    ? 'Students don\'t need a password: tap "Sign in with '
-                        'UMPSA Google" and use your student Google account.'
-                    : 'Contact the StudyRide admin to reset your password.',
+                'Contact the StudyRide admin to reset your password.',
                 style: AppTheme.body(14, height: 1.5),
               ),
               const SizedBox(height: 20),

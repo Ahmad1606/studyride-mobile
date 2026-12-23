@@ -5,17 +5,14 @@ import '../../../app/themes/app_theme.dart';
 import '../../../controllers/common/auth_controller.dart';
 import 'login_style.dart';
 
-/// Email + password sign-in. Outlined for students (Google is their
-/// main action), an amber gradient button for drivers.
+/// "Sign in as Driver" (email + password). Students use Google only.
 class LoginSignInButton extends StatelessWidget {
   final AuthController auth;
-  final bool isStudent;
   final VoidCallback onPressed;
 
   const LoginSignInButton({
     super.key,
     required this.auth,
-    required this.isStudent,
     required this.onPressed,
   });
 
@@ -24,47 +21,6 @@ class LoginSignInButton extends StatelessWidget {
     return Obx(() {
       final bool loading = auth.isLoading.value;
       final bool busy = loading || auth.isGoogleLoading.value;
-
-      final Widget child = loading
-          ? SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.4,
-                color: isStudent ? LoginStyle.studentSecondary : Colors.white,
-              ),
-            )
-          : Text(
-              isStudent ? 'Sign in with email' : 'Sign in as Driver',
-              // No colour: it follows the button (teal outline / white).
-              style: const TextStyle(
-                fontFamily: AppTheme.bodyFont,
-                fontSize: 15.5,
-                fontWeight: FontWeight.w700,
-              ),
-            );
-
-      if (isStudent) {
-        return SizedBox(
-          width: double.infinity,
-          height: 54,
-          child: OutlinedButton(
-            onPressed: busy ? null : onPressed,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: LoginStyle.studentSecondary,
-              backgroundColor: Colors.white,
-              side: const BorderSide(
-                color: LoginStyle.studentPrimary,
-                width: 1.4,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
-            child: child,
-          ),
-        );
-      }
 
       return SizedBox(
         width: double.infinity,
@@ -105,7 +61,23 @@ class LoginSignInButton extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
               ),
             ),
-            child: child,
+            child: loading
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.4,
+                      color: Colors.white,
+                    ),
+                  )
+                : Text(
+                    'Sign in as Driver',
+                    style: AppTheme.body(
+                      15.5,
+                      weight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
           ),
         ),
       );
