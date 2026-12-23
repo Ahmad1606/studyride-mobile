@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../core/services/api_service.dart';
 import '../../core/services/storage_service.dart';
+import '../../core/utils/app_feedback.dart';
 import '../../models/report_feedback_model.dart';
 
 class ReportFeedbackController extends GetxController {
@@ -187,16 +188,10 @@ class ReportFeedbackController extends GetxController {
   }
 
   void _showMessage(String title, String message, {bool success = true}) {
-    Get.snackbar(
-      title,
-      message,
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor:
-          success ? const Color(0xFF059669) : const Color(0xFFDC2626),
-      colorText: Colors.white,
-      margin: const EdgeInsets.all(16),
-      borderRadius: 16,
-      duration: const Duration(seconds: 3),
-    );
+    if (success) {
+      AppFeedback.success(title, message);
+    } else {
+      AppFeedback.error(title, message);
+    }
   }
 }

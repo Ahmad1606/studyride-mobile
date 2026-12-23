@@ -4,8 +4,10 @@ import 'package:get/get.dart';
 import '../../app/themes/app_theme.dart';
 import '../../core/services/api_service.dart';
 import '../../core/services/storage_service.dart';
+import '../../core/utils/app_feedback.dart';
 import '../../models/report_feedback_model.dart';
 import '../../views/student/report_feedback_view.dart';
+import 'report_feedback/feedback_style.dart';
 
 /// Bottom sheet shown right after a student checks out of a bus.
 class TripFeedbackSheet extends StatefulWidget {
@@ -31,10 +33,10 @@ class TripFeedbackSheet extends StatefulWidget {
 }
 
 class _TripFeedbackSheetState extends State<TripFeedbackSheet> {
-  static const Color _amber = Color(0xFFF59E0B);
-  static const Color _faint = Color(0xFFC4CBD6);
-  static const Color _border = Color(0xFFE2E8F0);
-  static const Color _green = Color(0xFF059669);
+  static const Color _amber = AppTheme.warningColor;
+  static const Color _faint = AppTheme.faintColor;
+  static const Color _border = AppTheme.borderColor;
+  static const Color _green = AppTheme.successColor;
 
   static const List<String> _goodTags = [
     'On time',
@@ -66,23 +68,6 @@ class _TripFeedbackSheetState extends State<TripFeedbackSheet> {
 
   List<String> get _tagOptions => _rating >= 4 ? _goodTags : _badTags;
 
-  String _label(int value) {
-    switch (value) {
-      case 1:
-        return 'Poor';
-      case 2:
-        return 'Fair';
-      case 3:
-        return 'Good';
-      case 4:
-        return 'Very good';
-      case 5:
-        return 'Excellent';
-      default:
-        return 'Tap a star to rate';
-    }
-  }
-
   void _setRating(int value) {
     setState(() {
       final wasGood = _rating >= 4;
@@ -100,7 +85,7 @@ class _TripFeedbackSheetState extends State<TripFeedbackSheet> {
     if (comment.isNotEmpty) parts.add(comment);
 
     var text = parts.isEmpty
-        ? '${_label(_rating)} ride ($_rating/5)'
+        ? '${FeedbackStyle.ratingLabel(_rating)} ride ($_rating/5)'
         : parts.join(' - ');
 
     if (text.length > 255) text = text.substring(0, 255);
@@ -155,16 +140,11 @@ class _TripFeedbackSheetState extends State<TripFeedbackSheet> {
   }
 
   void _snack(String title, String message, {required bool success}) {
-    Get.snackbar(
-      title,
-      message,
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: success ? _green : const Color(0xFFDC2626),
-      colorText: Colors.white,
-      margin: const EdgeInsets.all(16),
-      borderRadius: 16,
-      duration: const Duration(seconds: 3),
-    );
+    if (success) {
+      AppFeedback.success(title, message);
+    } else {
+      AppFeedback.error(title, message);
+    }
   }
 
   @override
@@ -198,7 +178,7 @@ class _TripFeedbackSheetState extends State<TripFeedbackSheet> {
                   width: 56,
                   height: 56,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFDCFDF5),
+                    color: AppTheme.successSoft,
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: const Icon(
@@ -260,13 +240,13 @@ class _TripFeedbackSheetState extends State<TripFeedbackSheet> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  _label(_rating),
+                  FeedbackStyle.ratingLabel(_rating),
                   style: TextStyle(
                     fontFamily: AppTheme.bodyFont,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                     color: _rating > 0
-                        ? const Color(0xFFD97706)
+                        ? AppTheme.warningDarkColor
                         : AppTheme.mutedColor,
                   ),
                 ),
