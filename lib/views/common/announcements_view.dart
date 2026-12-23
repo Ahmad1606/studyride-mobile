@@ -422,7 +422,11 @@ class _AnnouncementsViewState extends State<AnnouncementsView> {
   @override
   void initState() {
     super.initState();
-    _load();
+    // Load after the first frame: fetch() changes isLoading, and the Home
+    // tab underneath is listening, so it must not change while building.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _load();
+    });
   }
 
   Future<void> _load() async {
