@@ -43,6 +43,8 @@ class AppTheme {
       Color(0xFF047857); // end of green gradients
   static const Color warningTextColor =
       Color(0xFF92400E); // text on warningSoft
+  static const Color errorTextColor =
+      Color(0xFF991B1B); // text on red banners
 
   // ---- Text styles and cards: use these instead of a new TextStyle ----
 
