@@ -40,7 +40,7 @@ void showForgotPasswordSheet(BuildContext context) {
                   color: primary.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(
+                child: const Icon(
                   Icons.lock_reset_rounded,
                   color: secondary,
                   size: 26,
