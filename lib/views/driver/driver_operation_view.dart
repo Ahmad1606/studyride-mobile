@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../controllers/driver/driver_controller.dart';
+import '../../controllers/driver/driver_schedule_controller.dart';
+import '../../controllers/driver/driver_trip_controller.dart';
 import '../../models/driver_schedule_model.dart';
 import '../../widgets/driver/driver_ui.dart';
 import 'operation_status_view.dart';
@@ -14,23 +15,22 @@ class DriverOperationView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DriverController controller = Get.find<DriverController>();
 
     return RefreshIndicator(
       color: DriverColors.primary,
-      onRefresh: controller.refreshAll,
+      onRefresh: _trip.refreshAll,
       child: Obx(() {
-        final String state = controller.operationState.value;
-        final schedule = controller.selected.value;
+        final String state = _trip.operationState;
+        final schedule = _schedule.selected.value;
 
         return ListView(
           padding: EdgeInsets.zero,
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            _buildHeader(controller, state),
+            _buildHeader(state),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-              child: _buildBody(controller, state, schedule),
+              child: _buildBody(state, schedule),
             ),
           ],
         );
@@ -42,7 +42,7 @@ class DriverOperationView extends StatelessWidget {
   // HEADER
   // ============================================================
 
-  Widget _buildHeader(DriverController controller, String state) {
+  Widget _buildHeader(String state) {
     final Color color = DriverUi.operationColor(state);
 
     return Container(
@@ -88,7 +88,7 @@ class DriverOperationView extends StatelessWidget {
               ),
               DriverProgressRing(
                 size: 72,
-                value: controller.tripProgress,
+                value: _trip.tripProgress,
                 color: color,
                 child: Icon(
                   DriverUi.operationIcon(state),
@@ -143,11 +143,10 @@ class DriverOperationView extends StatelessWidget {
   // ============================================================
 
   Widget _buildBody(
-    DriverController controller,
     String state,
     DriverScheduleModel? schedule,
   ) {
-    if (controller.isLoading.value && !controller.hasSchedules) {
+    if (_schedule.isLoading.value && !_schedule.hasSchedules) {
       return const DriverLoadingCard();
     }
 
@@ -166,28 +165,28 @@ class DriverOperationView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // "Arrived at ...?" (bus within 50 m of the next stop).
-        if (controller.showArrivalPrompt) ...[
+        if (_trip.showArrivalPrompt) ...[
           DriverArrivalCard(
-            stopName: controller.arrivalLabel,
-            busy: controller.isOperationBusy.value,
-            onConfirm: controller.confirmArrival,
-            onDismiss: controller.dismissArrival,
+            stopName: _trip.arrivalLabel,
+            busy: _trip.isOperationBusy.value,
+            onConfirm: _trip.confirmArrival,
+            onDismiss: _trip.dismissArrival,
           ),
           const SizedBox(height: 16),
         ],
-        _buildDescription(controller, state, color),
+        _buildDescription(state, color),
         const SizedBox(height: 16),
         const DriverSectionTitle('Current Trip'),
         const SizedBox(height: 10),
-        _buildCurrentTrip(controller, state, schedule),
+        _buildCurrentTrip(state, schedule),
         if (state == 'operating') ...[
           const SizedBox(height: 16),
           const DriverSectionTitle('Trip Timeline'),
           const SizedBox(height: 10),
-          _buildTimeline(controller),
+          _buildTimeline(),
         ],
         const SizedBox(height: 20),
-        ..._buildActions(controller, state),
+        ..._buildActions(state),
       ],
     );
   }
@@ -197,7 +196,6 @@ class DriverOperationView extends StatelessWidget {
   // ============================================================
 
   Widget _buildDescription(
-    DriverController controller,
     String state,
     Color color,
   ) {
@@ -205,21 +203,21 @@ class DriverOperationView extends StatelessWidget {
 
     switch (state) {
       case 'operating':
-        text = controller.isAtFinalStop
+        text = _trip.isAtFinalStop
             ? 'You are at the final stop. Complete the trip when all passengers have alighted.'
             : 'Tap Next Stop as you leave each stop, so students can see where the bus is.';
         break;
       case 'completed':
-        final op = controller.displayedOperation;
+        final op = _trip.displayedOperation;
         text = 'Trip finished at ${op?.endLabel ?? '--:--'}. '
             'Tap New Trip when you are ready for the next run.';
         break;
       default:
-        final String? timeNote = controller.selected.value?.timeNote;
-        text = controller.startBlockedReason ??
+        final String? timeNote = _schedule.selected.value?.timeNote;
+        text = _trip.startBlockedReason ??
             '${timeNote != null ? '$timeNote ' : ''}'
                 'Tap Start Trip, choose your bus, then start at '
-                '${controller.nextStop?.routeName ?? 'the first stop'}.';
+                '${_trip.nextStop?.routeName ?? 'the first stop'}.';
     }
 
     return Container(
@@ -277,11 +275,10 @@ class DriverOperationView extends StatelessWidget {
   // ============================================================
 
   Widget _buildCurrentTrip(
-    DriverController controller,
     String state,
     DriverScheduleModel schedule,
   ) {
-    final op = controller.displayedOperation;
+    final op = _trip.displayedOperation;
 
     final String departure =
         op != null ? op.startLabel : 'Scheduled ${schedule.startLabel}';
@@ -290,14 +287,14 @@ class DriverOperationView extends StatelessWidget {
 
     switch (state) {
       case 'operating':
-        stopText = op?.currentStop ?? controller.nextStop?.routeName ?? '-';
+        stopText = op?.currentStop ?? _trip.nextStop?.routeName ?? '-';
         break;
       case 'completed':
         stopText =
-            controller.stops.isNotEmpty ? controller.stops.last.routeName : '-';
+            _schedule.stops.isNotEmpty ? _schedule.stops.last.routeName : '-';
         break;
       default:
-        stopText = controller.nextStop?.routeName ?? '-';
+        stopText = _trip.nextStop?.routeName ?? '-';
     }
 
     final String passengers = op != null
@@ -374,8 +371,8 @@ class DriverOperationView extends StatelessWidget {
   // TRIP TIMELINE (operating only)
   // ============================================================
 
-  Widget _buildTimeline(DriverController controller) {
-    final op = controller.activeOperation.value;
+  Widget _buildTimeline() {
+    final op = _trip.activeOperation.value;
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -407,8 +404,8 @@ class DriverOperationView extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           DriverStopTimeline(
-            stops: controller.stops,
-            currentIndex: controller.currentStopIndex,
+            stops: _schedule.stops,
+            currentIndex: _trip.currentStopIndex,
             accent: DriverColors.warning,
             currentLabel: 'Current stop',
           ),
@@ -421,14 +418,14 @@ class DriverOperationView extends StatelessWidget {
   // ACTIONS
   // ============================================================
 
-  List<Widget> _buildActions(DriverController controller, String state) {
-    final bool busy = controller.isOperationBusy.value;
+  List<Widget> _buildActions(String state) {
+    final bool busy = _trip.isOperationBusy.value;
 
     Widget primary;
 
     switch (state) {
       case 'operating':
-        if (controller.isAtFinalStop) {
+        if (_trip.isAtFinalStop) {
           primary = DriverActionButton(
             label: 'Complete Trip',
             icon: Icons.check_circle_rounded,
@@ -436,16 +433,16 @@ class DriverOperationView extends StatelessWidget {
             gradient: const LinearGradient(
               colors: [DriverColors.success, Color(0xFF047857)],
             ),
-            onTap: controller.confirmCompleteTrip,
+            onTap: _trip.confirmCompleteTrip,
           );
         } else {
-          final next = controller.followingStop;
+          final next = _trip.followingStop;
 
           primary = DriverActionButton(
             label: next != null ? 'Next Stop · ${next.routeName}' : 'Next Stop',
             icon: Icons.skip_next_rounded,
             loading: busy,
-            onTap: controller.nextStopAction,
+            onTap: _trip.nextStopAction,
           );
         }
         break;
@@ -454,7 +451,7 @@ class DriverOperationView extends StatelessWidget {
           label: 'New Trip',
           icon: Icons.replay_rounded,
           loading: busy,
-          onTap: controller.newTrip,
+          onTap: _trip.newTrip,
         );
         break;
       default:
@@ -462,19 +459,19 @@ class DriverOperationView extends StatelessWidget {
           label: 'Start Trip',
           icon: Icons.play_arrow_rounded,
           loading: busy,
-          onTap: controller.startBlockedReason == null
-              ? controller.startTrip
+          onTap: _trip.startBlockedReason == null
+              ? _trip.startTrip
               : null,
         );
     }
 
     return [
       primary,
-      if (state == 'operating' && !controller.isAtFinalStop) ...[
+      if (state == 'operating' && !_trip.isAtFinalStop) ...[
         const SizedBox(height: 6),
         Center(
           child: TextButton(
-            onPressed: busy ? null : controller.confirmCompleteTrip,
+            onPressed: busy ? null : _trip.confirmCompleteTrip,
             child: Text(
               'End trip early',
               style: DriverUi.inter(
@@ -513,3 +510,7 @@ class DriverOperationView extends StatelessWidget {
     ];
   }
 }
+
+// Driver controllers used by this file (registered by the /driver-home route).
+DriverScheduleController get _schedule => Get.find<DriverScheduleController>();
+DriverTripController get _trip => Get.find<DriverTripController>();

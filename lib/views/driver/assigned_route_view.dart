@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
-import '../../controllers/driver/driver_controller.dart';
+import '../../controllers/driver/driver_schedule_controller.dart';
+import '../../controllers/driver/driver_trip_controller.dart';
 import '../../models/driver_schedule_model.dart';
 import '../../widgets/driver/driver_ui.dart';
+import '../../app/themes/app_theme.dart';
 
 /// Assigned Route overlay (driver design spec, section 5).
 /// The design's route schematic is a real OpenStreetMap map here,
@@ -14,13 +16,12 @@ class AssignedRouteView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DriverController controller = Get.find<DriverController>();
 
     return Scaffold(
       backgroundColor: DriverColors.background,
       body: Obx(() {
-        final schedule = controller.selected.value;
-        final stops = controller.stops;
+        final schedule = _schedule.selected.value;
+        final stops = _schedule.stops;
 
         return ListView(
           padding: EdgeInsets.zero,
@@ -53,7 +54,7 @@ class AssignedRouteView extends StatelessWidget {
                       children: [
                         _buildMap(
                           stops,
-                          controller.isDetailLoading.value,
+                          _schedule.isDetailLoading.value,
                         ),
                         const SizedBox(height: 16),
                         _buildSummary(schedule),
@@ -74,7 +75,7 @@ class AssignedRouteView extends StatelessWidget {
                           decoration: DriverUi.card(),
                           child: DriverStopTimeline(
                             stops: stops,
-                            currentIndex: controller.currentStopIndex,
+                            currentIndex: _trip.currentStopIndex,
                             accent: DriverColors.routeBlue,
                             largeTerminals: true,
                           ),
@@ -192,8 +193,24 @@ class AssignedRouteView extends StatelessWidget {
             }),
           ),
           // OpenStreetMap requires visible attribution.
-          const SimpleAttributionWidget(
-            source: Text('OpenStreetMap contributors'),
+          // OSM licence needs this credit; "flutter_map" is not required.
+          Align(
+            alignment: Alignment.bottomRight,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 6,
+                vertical: 2,
+              ),
+              color: Colors.white.withOpacity(0.80),
+              child: const Text(
+                '© OpenStreetMap contributors',
+                style: TextStyle(
+                  fontFamily: AppTheme.bodyFont,
+                  fontSize: 9,
+                  color: AppTheme.textColor,
+                ),
+              ),
+            ),
           ),
         ],
       );
@@ -249,3 +266,7 @@ class AssignedRouteView extends StatelessWidget {
     );
   }
 }
+
+// Driver controllers used by this file (registered by the /driver-home route).
+DriverScheduleController get _schedule => Get.find<DriverScheduleController>();
+DriverTripController get _trip => Get.find<DriverTripController>();

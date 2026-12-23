@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../controllers/driver/driver_controller.dart';
+import '../../controllers/driver/driver_schedule_controller.dart';
+import '../../controllers/driver/driver_trip_controller.dart';
 import '../../models/driver_schedule_model.dart';
 import '../../widgets/driver/driver_ui.dart';
 
@@ -15,15 +16,14 @@ class AssignedBusView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DriverController controller = Get.find<DriverController>();
 
     return Scaffold(
       backgroundColor: DriverColors.background,
       body: Obx(() {
-        final schedule = controller.selected.value;
-        final DriverBusModel? bus = controller.currentBus;
-        final bool isTripBus = controller.currentBusIsTripBus;
-        final bool operating = controller.operationState.value == 'operating';
+        final schedule = _schedule.selected.value;
+        final DriverBusModel? bus = _trip.currentBus;
+        final bool isTripBus = _trip.currentBusIsTripBus;
+        final bool operating = _trip.operationState == 'operating';
 
         return ListView(
           padding: EdgeInsets.zero,
@@ -245,3 +245,7 @@ class AssignedBusView extends StatelessWidget {
     );
   }
 }
+
+// Driver controllers used by this file (registered by the /driver-home route).
+DriverScheduleController get _schedule => Get.find<DriverScheduleController>();
+DriverTripController get _trip => Get.find<DriverTripController>();

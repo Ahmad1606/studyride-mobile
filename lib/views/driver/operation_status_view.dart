@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../controllers/driver/driver_controller.dart';
+import '../../controllers/driver/driver_location_controller.dart';
+import '../../controllers/driver/driver_schedule_controller.dart';
+import '../../controllers/driver/driver_trip_controller.dart';
 import '../../widgets/driver/driver_ui.dart';
 
 /// Operation Status overlay (driver design spec, section 7).
@@ -13,17 +15,16 @@ class OperationStatusView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DriverController controller = Get.find<DriverController>();
 
     return Scaffold(
       backgroundColor: DriverColors.background,
       body: RefreshIndicator(
         color: DriverColors.primary,
-        onRefresh: controller.loadOperation,
+        onRefresh: _trip.loadOperation,
         child: Obx(() {
-          final String state = controller.operationState.value;
+          final String state = _trip.operationState;
           final Color color = DriverUi.operationColor(state);
-          final schedule = controller.selected.value;
+          final schedule = _schedule.selected.value;
 
           return ListView(
             padding: EdgeInsets.zero,
@@ -34,7 +35,7 @@ class OperationStatusView extends StatelessWidget {
                 // Plan vs actual: the trip's bus once started.
                 subtitle: schedule == null
                     ? null
-                    : '${controller.currentBusLabel} · ${schedule.scheduleName}',
+                    : '${_trip.currentBusLabel} · ${schedule.scheduleName}',
                 badge: DriverBadge(
                   text: DriverUi.operationLabel(state),
                   color: color,
@@ -53,17 +54,17 @@ class OperationStatusView extends StatelessWidget {
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildProgressCard(controller, color),
+                          _buildProgressCard(color),
                           const SizedBox(height: 16),
-                          _buildCurrentStop(controller, state, color),
+                          _buildCurrentStop(state, color),
                           const SizedBox(height: 16),
-                          _buildMetrics(controller, state),
+                          _buildMetrics(state),
                           const SizedBox(height: 16),
                           const DriverSectionTitle('Upcoming Stops'),
                           const SizedBox(height: 10),
-                          _buildUpcoming(controller, state),
+                          _buildUpcoming(state),
                           const SizedBox(height: 16),
-                          _buildBusStatus(controller, state),
+                          _buildBusStatus(state),
                         ],
                       ),
               ),
@@ -78,13 +79,13 @@ class OperationStatusView extends StatelessWidget {
   // PROGRESS CARD
   // ============================================================
 
-  Widget _buildProgressCard(DriverController controller, Color color) {
-    final int total = controller.stops.length;
-    final int completed = controller.completedStops;
-    final bool operating = controller.operationState.value == 'operating';
+  Widget _buildProgressCard(Color color) {
+    final int total = _schedule.stops.length;
+    final int completed = _trip.completedStops;
+    final bool operating = _trip.operationState == 'operating';
     final int current = operating && total > 0 ? 1 : 0;
     final int remaining = (total - completed - current).clamp(0, total).toInt();
-    final int percent = (controller.tripProgress * 100).round();
+    final int percent = (_trip.tripProgress * 100).round();
 
     return Container(
       width: double.infinity,
@@ -94,7 +95,7 @@ class OperationStatusView extends StatelessWidget {
         children: [
           DriverProgressRing(
             size: 130,
-            value: controller.tripProgress,
+            value: _trip.tripProgress,
             color: color,
             strokeWidth: 10,
             trackColor: DriverColors.background,
@@ -147,7 +148,6 @@ class OperationStatusView extends StatelessWidget {
   // ============================================================
 
   Widget _buildCurrentStop(
-    DriverController controller,
     String state,
     Color color,
   ) {
@@ -157,23 +157,23 @@ class OperationStatusView extends StatelessWidget {
     switch (state) {
       case 'operating':
         eyebrow = 'CURRENT STOP';
-        name = controller.activeOperation.value?.currentStop ??
-            controller.nextStop?.routeName ??
+        name = _trip.activeOperation.value?.currentStop ??
+            _trip.nextStop?.routeName ??
             '-';
         break;
       case 'completed':
         eyebrow = 'FINAL STOP REACHED';
         name =
-            controller.stops.isNotEmpty ? controller.stops.last.routeName : '-';
+            _schedule.stops.isNotEmpty ? _schedule.stops.last.routeName : '-';
         break;
       default:
         eyebrow = 'FIRST STOP';
-        name = controller.nextStop?.routeName ?? '-';
+        name = _trip.nextStop?.routeName ?? '-';
     }
 
-    final int total = controller.stops.length;
+    final int total = _schedule.stops.length;
     final int position =
-        state == 'completed' ? total : controller.currentStopIndex + 1;
+        state == 'completed' ? total : _trip.currentStopIndex + 1;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -204,8 +204,8 @@ class OperationStatusView extends StatelessWidget {
                 ),
                 if (state == 'operating')
                   Text(
-                    controller.followingStop != null
-                        ? 'Next: ${controller.followingStop!.routeName}'
+                    _trip.followingStop != null
+                        ? 'Next: ${_trip.followingStop!.routeName}'
                         : 'Final stop',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -224,7 +224,7 @@ class OperationStatusView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  controller.etaValue,
+                  _trip.etaValue,
                   style: DriverUi.poppins(
                     26,
                     weight: FontWeight.w800,
@@ -234,7 +234,7 @@ class OperationStatusView extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  controller.etaCaption,
+                  _trip.etaCaption,
                   style: DriverUi.inter(10.5, color: DriverColors.muted),
                 ),
               ],
@@ -248,9 +248,9 @@ class OperationStatusView extends StatelessWidget {
   // METRICS
   // ============================================================
 
-  Widget _buildMetrics(DriverController controller, String state) {
-    final op = controller.displayedOperation;
-    final schedule = controller.selected.value;
+  Widget _buildMetrics(String state) {
+    final op = _trip.displayedOperation;
+    final schedule = _schedule.selected.value;
 
     final int capacity = op?.capacity ?? schedule?.bus?.capacity ?? 0;
     final int seats = op?.seatsAvailable ?? capacity;
@@ -260,10 +260,10 @@ class OperationStatusView extends StatelessWidget {
     final int tripNo = state == 'operating' ? tripsDone + 1 : tripsDone;
 
     // On time = within 5 min of the schedule start (early or late).
-    final int? delay = controller.startDelayMinutes;
+    final int? delay = _trip.startDelayMinutes;
     final Color onTimeColor = delay == null
         ? DriverColors.muted
-        : delay.abs() <= DriverController.onTimeMarginMinutes
+        : delay.abs() <= DriverTripController.onTimeMarginMinutes
             ? DriverColors.success
             : delay > 0
                 ? DriverColors.warning
@@ -276,8 +276,8 @@ class OperationStatusView extends StatelessWidget {
             Expanded(
               child: _buildMetric(
                 label: 'On-Time Status',
-                value: controller.onTimeLabel,
-                note: controller.onTimeNote,
+                value: _trip.onTimeLabel,
+                note: _trip.onTimeNote,
                 color: onTimeColor,
                 icon: Icons.schedule_rounded,
               ),
@@ -286,7 +286,7 @@ class OperationStatusView extends StatelessWidget {
             Expanded(
               child: _buildMetric(
                 label: 'Passengers',
-                value: '${controller.passengers}',
+                value: '${_trip.passengers}',
                 note: '$seats of $capacity seats free',
                 color: DriverColors.routeBlue,
                 icon: Icons.groups_rounded,
@@ -300,8 +300,8 @@ class OperationStatusView extends StatelessWidget {
             Expanded(
               child: _buildMetric(
                 label: 'Speed',
-                value: controller.speedLabel,
-                note: controller.locationActive.value
+                value: _location.speedLabel,
+                note: _location.locationActive.value
                     ? 'current speed'
                     : 'location sharing off',
                 color: DriverColors.primary,
@@ -379,12 +379,12 @@ class OperationStatusView extends StatelessWidget {
   // UPCOMING STOPS
   // ============================================================
 
-  Widget _buildUpcoming(DriverController controller, String state) {
-    final stops = controller.stops;
+  Widget _buildUpcoming(String state) {
+    final stops = _schedule.stops;
 
     // Ready: all stops. Operating: stops after the current one.
     final int from = state == 'operating'
-        ? controller.currentStopIndex + 1
+        ? _trip.currentStopIndex + 1
         : state == 'completed'
             ? stops.length
             : 0;
@@ -466,8 +466,8 @@ class OperationStatusView extends StatelessWidget {
   // BUS STATUS
   // ============================================================
 
-  Widget _buildBusStatus(DriverController controller, String state) {
-    final bool live = controller.locationActive.value;
+  Widget _buildBusStatus(String state) {
+    final bool live = _location.locationActive.value;
 
     final String badge = state == 'operating'
         ? 'On route'
@@ -496,7 +496,7 @@ class OperationStatusView extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   // Plan vs actual: the trip's bus once started.
-                  '${controller.currentBusLabel} · ${controller.currentBusNote}',
+                  '${_trip.currentBusLabel} · ${_trip.currentBusNote}',
                   style: DriverUi.inter(11.5, color: DriverColors.muted),
                 ),
               ],
@@ -533,3 +533,8 @@ class OperationStatusView extends StatelessWidget {
     );
   }
 }
+
+// Driver controllers used by this file (registered by the /driver-home route).
+DriverScheduleController get _schedule => Get.find<DriverScheduleController>();
+DriverTripController get _trip => Get.find<DriverTripController>();
+DriverLocationController get _location => Get.find<DriverLocationController>();

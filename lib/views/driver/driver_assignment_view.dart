@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../controllers/driver/driver_controller.dart';
+import '../../controllers/driver/driver_schedule_controller.dart';
+import '../../controllers/driver/driver_trip_controller.dart';
 import '../../models/driver_schedule_model.dart';
 import '../../widgets/driver/driver_ui.dart';
 import 'assigned_bus_view.dart';
@@ -21,13 +22,12 @@ class DriverAssignmentView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DriverController controller = Get.find<DriverController>();
 
     return RefreshIndicator(
       color: DriverColors.primary,
-      onRefresh: controller.refreshAll,
+      onRefresh: _trip.refreshAll,
       child: Obx(() {
-        final schedule = controller.selected.value;
+        final schedule = _schedule.selected.value;
 
         return ListView(
           padding: EdgeInsets.zero,
@@ -36,7 +36,7 @@ class DriverAssignmentView extends StatelessWidget {
             _buildHeader(schedule),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-              child: _buildBody(controller, schedule),
+              child: _buildBody(schedule),
             ),
           ],
         );
@@ -77,7 +77,7 @@ class DriverAssignmentView extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  Get.find<DriverController>().currentBusLabel,
+                  _trip.currentBusLabel,
                   style: DriverUi.poppins(
                     24,
                     weight: FontWeight.w800,
@@ -216,20 +216,19 @@ class DriverAssignmentView extends StatelessWidget {
   // ============================================================
 
   Widget _buildBody(
-    DriverController controller,
     DriverScheduleModel? schedule,
   ) {
-    if (controller.isLoading.value && !controller.hasSchedules) {
+    if (_schedule.isLoading.value && !_schedule.hasSchedules) {
       return const DriverLoadingCard();
     }
 
-    if (controller.errorMessage.value != null && !controller.hasSchedules) {
+    if (_schedule.errorMessage.value != null && !_schedule.hasSchedules) {
       return DriverMessageCard(
         icon: Icons.wifi_off_rounded,
         title: 'Unable to load your assignment',
-        message: controller.errorMessage.value!,
+        message: _schedule.errorMessage.value!,
         actionLabel: 'Try again',
-        onAction: controller.refreshAll,
+        onAction: _trip.refreshAll,
         color: DriverColors.error,
       );
     }
@@ -244,21 +243,21 @@ class DriverAssignmentView extends StatelessWidget {
             message: 'You can still cover one of today\'s trips below.',
           ),
           const SizedBox(height: 16),
-          _buildTodayTrips(controller, null),
+          _buildTodayTrips(null),
         ],
       );
     }
 
-    final stops = controller.stops;
-    final stop = controller.nextStop;
-    final int completed = controller.completedStops;
+    final stops = _schedule.stops;
+    final stop = _trip.nextStop;
+    final int completed = _trip.completedStops;
     final int remaining = stops.length - completed;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (stop != null) ...[
-          _buildCurrentStop(controller, stop),
+          _buildCurrentStop(stop),
           const SizedBox(height: 16),
         ],
         Row(
@@ -299,8 +298,8 @@ class DriverAssignmentView extends StatelessWidget {
             Expanded(
               child: _buildAssignmentLink(
                 icon: Icons.directions_bus_rounded,
-                title: controller.currentBusLabel,
-                subtitle: controller.currentBusNote,
+                title: _trip.currentBusLabel,
+                subtitle: _trip.currentBusNote,
                 action: 'Details →',
                 color: DriverColors.primary,
                 onTap: () => Get.to(() => const AssignedBusView()),
@@ -322,7 +321,7 @@ class DriverAssignmentView extends StatelessWidget {
         const SizedBox(height: 16),
         DriverSectionTitle(
           'Stop Sequence',
-          trailing: controller.isDetailLoading.value
+          trailing: _schedule.isDetailLoading.value
               ? const SizedBox(
                   width: 14,
                   height: 14,
@@ -342,30 +341,29 @@ class DriverAssignmentView extends StatelessWidget {
           decoration: DriverUi.card(),
           child: DriverStopTimeline(
             stops: stops,
-            currentIndex: controller.currentStopIndex,
+            currentIndex: _trip.currentStopIndex,
           ),
         ),
         const SizedBox(height: 16),
         DriverSectionTitle(
           'My Schedules',
           trailing: Text(
-            '${controller.schedules.length} assigned',
+            '${_schedule.schedules.length} assigned',
             style: DriverUi.inter(11.5, color: DriverColors.muted),
           ),
         ),
         const SizedBox(height: 10),
-        ...controller.schedules.map(
+        ..._schedule.schedules.map(
           (item) => Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: _buildScheduleCard(
-              controller,
               item,
               item.scheduleId == schedule.scheduleId,
             ),
           ),
         ),
         const SizedBox(height: 16),
-        _buildTodayTrips(controller, schedule),
+        _buildTodayTrips(schedule),
       ],
     );
   }
@@ -374,7 +372,7 @@ class DriverAssignmentView extends StatelessWidget {
   // CURRENT STOP CALLOUT
   // ============================================================
 
-  Widget _buildCurrentStop(DriverController controller, DriverStopModel stop) {
+  Widget _buildCurrentStop(DriverStopModel stop) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -404,7 +402,7 @@ class DriverAssignmentView extends StatelessWidget {
               children: [
                 Text(
                   // Becomes CURRENT STOP once a trip is running (Step 3).
-                  controller.operationState.value == 'operating'
+                  _trip.operationState == 'operating'
                       ? 'CURRENT STOP'
                       : 'NEXT STOP',
                   style: DriverUi.eyebrow(color: DriverColors.primary),
@@ -417,7 +415,7 @@ class DriverAssignmentView extends StatelessWidget {
                   style: DriverUi.poppins(14),
                 ),
                 Text(
-                  'Stop ${controller.currentStopIndex + 1} of ${controller.stops.length}',
+                  'Stop ${_trip.currentStopIndex + 1} of ${_schedule.stops.length}',
                   style: DriverUi.inter(11, color: DriverColors.muted),
                 ),
               ],
@@ -560,12 +558,11 @@ class DriverAssignmentView extends StatelessWidget {
   // ============================================================
 
   Widget _buildScheduleCard(
-    DriverController controller,
     DriverScheduleModel item,
     bool isSelected,
   ) {
     return GestureDetector(
-      onTap: () => controller.selectSchedule(item),
+      onTap: () => _schedule.selectSchedule(item),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
@@ -655,10 +652,9 @@ class DriverAssignmentView extends StatelessWidget {
   // ============================================================
 
   Widget _buildTodayTrips(
-    DriverController controller,
     DriverScheduleModel? current,
   ) {
-    final items = controller.todaySchedules;
+    final items = _schedule.todaySchedules;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -666,7 +662,7 @@ class DriverAssignmentView extends StatelessWidget {
         DriverSectionTitle(
           "Today's Trips",
           trailing: Text(
-            '${controller.freeBuses.value} buses free',
+            '${_schedule.freeBuses.value} buses free',
             style: DriverUi.inter(11.5, color: DriverColors.muted),
           ),
         ),
@@ -688,7 +684,6 @@ class DriverAssignmentView extends StatelessWidget {
             (item) => Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: _buildTodayCard(
-                controller,
                 item,
                 item.scheduleId == current?.scheduleId,
               ),
@@ -699,7 +694,6 @@ class DriverAssignmentView extends StatelessWidget {
   }
 
   Widget _buildTodayCard(
-    DriverController controller,
     DriverScheduleModel item,
     bool isSelected,
   ) {
@@ -715,7 +709,7 @@ class DriverAssignmentView extends StatelessWidget {
 
     return GestureDetector(
       onTap: () {
-        if (controller.selectSchedule(item)) {
+        if (_schedule.selectSchedule(item)) {
           onNavigate(2);
         }
       },
@@ -820,3 +814,7 @@ class DriverAssignmentView extends StatelessWidget {
     );
   }
 }
+
+// Driver controllers used by this file (registered by the /driver-home route).
+DriverScheduleController get _schedule => Get.find<DriverScheduleController>();
+DriverTripController get _trip => Get.find<DriverTripController>();

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../core/services/api_service.dart';
-import '../../controllers/driver/driver_controller.dart';
+import '../../controllers/driver/driver_trip_controller.dart';
 import '../../models/driver_schedule_model.dart';
 import 'driver_ui.dart';
 
@@ -20,7 +20,7 @@ class BusPickerSheet extends StatefulWidget {
 }
 
 class _BusPickerSheetState extends State<BusPickerSheet> {
-  final DriverController controller = Get.find<DriverController>();
+  final DriverTripController controller = Get.find<DriverTripController>();
   final TextEditingController searchController = TextEditingController();
 
   DriverAvailableBuses? result;

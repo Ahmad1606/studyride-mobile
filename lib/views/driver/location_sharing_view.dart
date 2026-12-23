@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../controllers/driver/driver_controller.dart';
+import '../../controllers/driver/driver_location_controller.dart';
+import '../../controllers/driver/driver_schedule_controller.dart';
+import '../../controllers/driver/driver_trip_controller.dart';
 import '../../widgets/driver/driver_ui.dart';
 
 /// Location Sharing overlay (driver design spec, section 8).
@@ -11,13 +13,12 @@ class LocationSharingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DriverController controller = Get.find<DriverController>();
 
     return Scaffold(
       backgroundColor: DriverColors.background,
       body: Obx(() {
-        final bool active = controller.locationActive.value;
-        final bool hasTrip = controller.isTripActive;
+        final bool active = _location.locationActive.value;
+        final bool hasTrip = _trip.isTripActive;
 
         return ListView(
           padding: EdgeInsets.zero,
@@ -37,10 +38,10 @@ class LocationSharingView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildStatusCard(controller, active, hasTrip),
+                  _buildStatusCard(active, hasTrip),
                   const SizedBox(height: 16),
-                  if (active && controller.showBatteryTip.value) ...[
-                    _buildBatteryTip(controller),
+                  if (active && _location.showBatteryTip.value) ...[
+                    _buildBatteryTip(),
                     const SizedBox(height: 16),
                   ],
                   if (!active) ...[
@@ -50,7 +51,7 @@ class LocationSharingView extends StatelessWidget {
                   if (active) ...[
                     const DriverSectionTitle('Broadcast Info'),
                     const SizedBox(height: 10),
-                    _buildBroadcastInfo(controller),
+                    _buildBroadcastInfo(),
                     const SizedBox(height: 16),
                   ],
                   _buildPrivacyNotice(),
@@ -68,7 +69,6 @@ class LocationSharingView extends StatelessWidget {
   // ============================================================
 
   Widget _buildStatusCard(
-    DriverController controller,
     bool active,
     bool hasTrip,
   ) {
@@ -77,7 +77,7 @@ class LocationSharingView extends StatelessWidget {
     String message;
 
     if (active) {
-      message = controller.locationError.value ??
+      message = _location.locationError.value ??
           'Students can see this bus on the map in real time.';
     } else if (!hasTrip) {
       message = 'Start a trip on the Operation tab first. '
@@ -129,7 +129,7 @@ class LocationSharingView extends StatelessWidget {
             textAlign: TextAlign.center,
             style: DriverUi.inter(
               12,
-              color: controller.locationError.value != null && active
+              color: _location.locationError.value != null && active
                   ? DriverColors.warning
                   : DriverColors.muted,
               height: 1.4,
@@ -141,7 +141,7 @@ class LocationSharingView extends StatelessWidget {
               width: double.infinity,
               height: 50,
               child: OutlinedButton.icon(
-                onPressed: controller.stopLocationSharing,
+                onPressed: _location.stopLocationSharing,
                 style: OutlinedButton.styleFrom(
                   backgroundColor: DriverColors.error.withOpacity(0.06),
                   foregroundColor: DriverColors.error,
@@ -167,11 +167,11 @@ class LocationSharingView extends StatelessWidget {
             DriverActionButton(
               label: 'Start Sharing Location',
               icon: Icons.my_location_rounded,
-              loading: controller.isStartingLocation.value,
+              loading: _location.isStartingLocation.value,
               gradient: const LinearGradient(
                 colors: [DriverColors.live, DriverColors.success],
               ),
-              onTap: hasTrip ? controller.startLocationSharing : null,
+              onTap: hasTrip ? _location.startLocationSharing : null,
             ),
         ],
       ),
@@ -182,7 +182,7 @@ class LocationSharingView extends StatelessWidget {
   // BATTERY TIP (one time, while sharing)
   // ============================================================
 
-  Widget _buildBatteryTip(DriverController controller) {
+  Widget _buildBatteryTip() {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
       decoration: BoxDecoration(
@@ -221,14 +221,14 @@ class LocationSharingView extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               TextButton(
-                onPressed: controller.dismissBatteryTip,
+                onPressed: _location.dismissBatteryTip,
                 child: Text(
                   'Got it',
                   style: DriverUi.inter(12.5, color: DriverColors.muted),
                 ),
               ),
               TextButton(
-                onPressed: controller.openBatterySettings,
+                onPressed: _location.openBatterySettings,
                 child: Text(
                   'Open settings',
                   style: DriverUi.inter(
@@ -286,9 +286,9 @@ class LocationSharingView extends StatelessWidget {
   // BROADCAST INFO (active)
   // ============================================================
 
-  Widget _buildBroadcastInfo(DriverController controller) {
-    final schedule = controller.selected.value;
-    final last = controller.lastLocationSent.value;
+  Widget _buildBroadcastInfo() {
+    final schedule = _schedule.selected.value;
+    final last = _location.lastLocationSent.value;
 
     final String lastUpdate = last == null
         ? 'Waiting...'
@@ -302,13 +302,13 @@ class LocationSharingView extends StatelessWidget {
       ('Data shared', 'Location and heading'),
       (
         'Session started',
-        DriverUi.clock(controller.locationSessionStarted.value)
+        DriverUi.clock(_location.locationSessionStarted.value)
       ),
       (
         'Bus shared',
         schedule == null
             ? '-'
-            : '${controller.currentBusLabel} · ${schedule.scheduleName}'
+            : '${_trip.currentBusLabel} · ${schedule.scheduleName}'
       ),
     ];
 
@@ -478,3 +478,8 @@ class _PulseRingsState extends State<_PulseRings>
     );
   }
 }
+
+// Driver controllers used by this file (registered by the /driver-home route).
+DriverScheduleController get _schedule => Get.find<DriverScheduleController>();
+DriverTripController get _trip => Get.find<DriverTripController>();
+DriverLocationController get _location => Get.find<DriverLocationController>();

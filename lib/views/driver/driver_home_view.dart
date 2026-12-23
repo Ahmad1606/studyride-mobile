@@ -4,7 +4,10 @@ import 'package:get/get.dart';
 import '../../controllers/common/announcement_controller.dart';
 import '../common/announcements_view.dart';
 import '../../controllers/common/auth_controller.dart';
-import '../../controllers/driver/driver_controller.dart';
+import '../../controllers/driver/driver_history_controller.dart';
+import '../../controllers/driver/driver_location_controller.dart';
+import '../../controllers/driver/driver_schedule_controller.dart';
+import '../../controllers/driver/driver_trip_controller.dart';
 
 import '../../models/driver_schedule_model.dart';
 import '../../widgets/driver/driver_ui.dart';
@@ -24,7 +27,6 @@ class DriverHomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DriverController controller = Get.find<DriverController>();
 
     // Real announcements (refresh every 2 minutes).
     final AnnouncementController announcements = AnnouncementController.to;
@@ -33,7 +35,7 @@ class DriverHomeView extends StatelessWidget {
       color: DriverColors.primary,
       onRefresh: () async {
         await Future.wait([
-          controller.refreshAll(),
+          _trip.refreshAll(),
           announcements.fetch(silent: true),
         ]);
       },
@@ -41,10 +43,10 @@ class DriverHomeView extends StatelessWidget {
         padding: EdgeInsets.zero,
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          Obx(() => _buildHeader(controller)),
+          Obx(() => _buildHeader()),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-            child: Obx(() => _buildBody(controller)),
+            child: Obx(() => _buildBody()),
           ),
         ],
       ),
@@ -55,7 +57,7 @@ class DriverHomeView extends StatelessWidget {
   // HEADER
   // ============================================================
 
-  Widget _buildHeader(DriverController controller) {
+  Widget _buildHeader() {
     final AuthController authController = Get.find<AuthController>();
     final user = authController.currentUser.value;
 
@@ -63,8 +65,8 @@ class DriverHomeView extends StatelessWidget {
     final String employeeId =
         user != null ? DriverUi.employeeId(user.userID) : 'DRV-0000';
 
-    final String opState = controller.operationState.value;
-    final bool locationOn = controller.locationActive.value;
+    final String opState = _trip.operationState;
+    final bool locationOn = _location.locationActive.value;
 
     return Container(
       width: double.infinity,
@@ -228,23 +230,23 @@ class DriverHomeView extends StatelessWidget {
   // BODY
   // ============================================================
 
-  Widget _buildBody(DriverController controller) {
-    if (controller.isLoading.value && !controller.hasSchedules) {
+  Widget _buildBody() {
+    if (_schedule.isLoading.value && !_schedule.hasSchedules) {
       return const DriverLoadingCard();
     }
 
-    if (controller.errorMessage.value != null && !controller.hasSchedules) {
+    if (_schedule.errorMessage.value != null && !_schedule.hasSchedules) {
       return DriverMessageCard(
         icon: Icons.wifi_off_rounded,
         title: 'Unable to load your assignment',
-        message: controller.errorMessage.value!,
+        message: _schedule.errorMessage.value!,
         actionLabel: 'Try again',
-        onAction: controller.refreshAll,
+        onAction: _trip.refreshAll,
         color: DriverColors.error,
       );
     }
 
-    final schedule = controller.selected.value;
+    final schedule = _schedule.selected.value;
 
     if (schedule == null) {
       return DriverMessageCard(
@@ -261,12 +263,12 @@ class DriverHomeView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // "Arrived at ...?" (bus within 50 m of the next stop).
-        if (controller.showArrivalPrompt) ...[
+        if (_trip.showArrivalPrompt) ...[
           DriverArrivalCard(
-            stopName: controller.arrivalLabel,
-            busy: controller.isOperationBusy.value,
-            onConfirm: controller.confirmArrival,
-            onDismiss: controller.dismissArrival,
+            stopName: _trip.arrivalLabel,
+            busy: _trip.isOperationBusy.value,
+            onConfirm: _trip.confirmArrival,
+            onDismiss: _trip.dismissArrival,
           ),
           const SizedBox(height: 16),
         ],
@@ -274,7 +276,7 @@ class DriverHomeView extends StatelessWidget {
         const SizedBox(height: 16),
         const DriverSectionTitle('Quick Actions'),
         const SizedBox(height: 10),
-        _buildQuickActions(controller, schedule),
+        _buildQuickActions(schedule),
         const SizedBox(height: 16),
         DriverSectionTitle(
           'Announcements',
@@ -295,13 +297,13 @@ class DriverHomeView extends StatelessWidget {
         const SizedBox(height: 16),
         const DriverSectionTitle("Today's Performance"),
         const SizedBox(height: 10),
-        _buildPerformance(controller, schedule),
+        _buildPerformance(schedule),
         const SizedBox(height: 16),
-        _buildNextStop(controller, schedule),
+        _buildNextStop(schedule),
         const SizedBox(height: 16),
         const DriverSectionTitle('Recent Trips'),
         const SizedBox(height: 10),
-        _buildRecentTrips(controller),
+        _buildRecentTrips(),
       ],
     );
   }
@@ -371,7 +373,7 @@ class DriverHomeView extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              Get.find<DriverController>().currentBusLabel,
+              _trip.currentBusLabel,
               style: DriverUi.poppins(
                 22,
                 weight: FontWeight.w800,
@@ -467,11 +469,10 @@ class DriverHomeView extends StatelessWidget {
   // ============================================================
 
   Widget _buildQuickActions(
-    DriverController controller,
     DriverScheduleModel schedule,
   ) {
-    final String opState = controller.operationState.value;
-    final bool locationOn = controller.locationActive.value;
+    final String opState = _trip.operationState;
+    final bool locationOn = _location.locationActive.value;
 
     final String opText = opState == 'operating'
         ? 'In progress'
@@ -487,7 +488,7 @@ class DriverHomeView extends StatelessWidget {
               child: _buildActionCard(
                 icon: Icons.directions_bus_rounded,
                 title: 'Bus Details',
-                subtitle: controller.currentBusLabel,
+                subtitle: _trip.currentBusLabel,
                 accent: DriverColors.primary,
                 onTap: () => Get.to(() => const AssignedBusView()),
               ),
@@ -578,7 +579,6 @@ class DriverHomeView extends StatelessWidget {
   // ============================================================
 
   Widget _buildPerformance(
-    DriverController controller,
     DriverScheduleModel schedule,
   ) {
     return Container(
@@ -588,19 +588,19 @@ class DriverHomeView extends StatelessWidget {
         children: [
           // All trips this driver completed today (assigned + covering).
           _buildStat(
-            '${controller.tripSummary.value?.tripsToday ?? schedule.tripsCompletedToday}',
+            '${_history.tripSummary.value?.tripsToday ?? schedule.tripsCompletedToday}',
             'Trips',
           ),
           // Students checked in on the current (or just completed) trip.
-          _buildStat('${controller.passengers}', 'Passengers'),
+          _buildStat('${_trip.passengers}', 'Passengers'),
           // Completed trips today that started within 5 min of the schedule.
           _buildStat(
-            controller.tripSummary.value?.onTimeTodayLabel ?? '-',
+            _history.tripSummary.value?.onTimeTodayLabel ?? '-',
             'On Time',
           ),
           // Average student rating on this driver's trips.
           _buildStat(
-            controller.tripSummary.value?.ratingLabel ?? '-',
+            _history.tripSummary.value?.ratingLabel ?? '-',
             'Rating',
           ),
         ],
@@ -631,12 +631,11 @@ class DriverHomeView extends StatelessWidget {
   // ============================================================
 
   Widget _buildNextStop(
-    DriverController controller,
     DriverScheduleModel schedule,
   ) {
-    final String state = controller.operationState.value;
-    final int total = controller.stops.length;
-    final int completed = controller.completedStops;
+    final String state = _trip.operationState;
+    final int total = _schedule.stops.length;
+    final int completed = _trip.completedStops;
 
     // Trip finished: every stop done.
     if (state == 'completed' && total > 0) {
@@ -652,14 +651,14 @@ class DriverHomeView extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              controller.stops.last.routeName,
+              _schedule.stops.last.routeName,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: DriverUi.poppins(15),
             ),
             const SizedBox(height: 2),
             Text(
-              'Finished at ${controller.displayedOperation?.endLabel ?? '--:--'}',
+              'Finished at ${_trip.displayedOperation?.endLabel ?? '--:--'}',
               style: DriverUi.inter(11.5, color: DriverColors.muted),
             ),
             const SizedBox(height: 14),
@@ -679,15 +678,15 @@ class DriverHomeView extends StatelessWidget {
       );
     }
 
-    final stop = controller.nextStop;
+    final stop = _trip.nextStop;
 
     if (stop == null) {
       return DriverMessageCard(
         icon: Icons.location_off_outlined,
-        title: controller.isDetailLoading.value
+        title: _schedule.isDetailLoading.value
             ? 'Loading stops...'
             : 'No stops set',
-        message: controller.isDetailLoading.value
+        message: _schedule.isDetailLoading.value
             ? 'Fetching the stop sequence for this schedule.'
             : 'This schedule has no stops yet. Ask the admin to add them in Manage Bus Route.',
       );
@@ -723,17 +722,17 @@ class DriverHomeView extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       state == 'operating'
-                          ? 'Stop ${controller.currentStopIndex + 1} of $total · '
-                              'Started ${controller.displayedOperation?.startLabel ?? '--:--'}'
-                          : 'Stop ${controller.currentStopIndex + 1} of $total · '
+                          ? 'Stop ${_trip.currentStopIndex + 1} of $total · '
+                              'Started ${_trip.displayedOperation?.startLabel ?? '--:--'}'
+                          : 'Stop ${_trip.currentStopIndex + 1} of $total · '
                               'First trip ${schedule.startLabel}',
                       style: DriverUi.inter(11.5, color: DriverColors.muted),
                     ),
                     if (state == 'operating') ...[
                       const SizedBox(height: 2),
                       Text(
-                        controller.followingStop != null
-                            ? 'Next: ${controller.followingStop!.routeName}'
+                        _trip.followingStop != null
+                            ? 'Next: ${_trip.followingStop!.routeName}'
                             : 'Final stop',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -754,7 +753,7 @@ class DriverHomeView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      controller.etaValue,
+                      _trip.etaValue,
                       style: DriverUi.poppins(
                         28,
                         weight: FontWeight.w800,
@@ -764,7 +763,7 @@ class DriverHomeView extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      controller.etaCaption,
+                      _trip.etaCaption,
                       style: DriverUi.inter(10.5, color: DriverColors.muted),
                     ),
                   ],
@@ -788,8 +787,8 @@ class DriverHomeView extends StatelessWidget {
   // RECENT TRIPS (real data in Step 5)
   // ============================================================
 
-  Widget _buildRecentTrips(DriverController controller) {
-    final trips = controller.recentTrips.take(3).toList();
+  Widget _buildRecentTrips() {
+    final trips = _history.recentTrips.take(3).toList();
 
     if (trips.isNotEmpty) {
       return DriverTripList(trips: trips);
@@ -826,3 +825,9 @@ class DriverHomeView extends StatelessWidget {
     );
   }
 }
+
+// Driver controllers used by this file (registered by the /driver-home route).
+DriverScheduleController get _schedule => Get.find<DriverScheduleController>();
+DriverTripController get _trip => Get.find<DriverTripController>();
+DriverLocationController get _location => Get.find<DriverLocationController>();
+DriverHistoryController get _history => Get.find<DriverHistoryController>();

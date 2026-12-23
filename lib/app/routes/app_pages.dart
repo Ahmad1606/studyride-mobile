@@ -13,7 +13,10 @@ import '../../views/student/live_track_view.dart';
 import '../../views/common/edit_profile_view.dart';
 import '../../views/common/change_password_view.dart';
 import '../../views/common/setup_profile_view.dart';
-import '../../controllers/driver/driver_controller.dart';
+import '../../controllers/driver/driver_history_controller.dart';
+import '../../controllers/driver/driver_location_controller.dart';
+import '../../controllers/driver/driver_schedule_controller.dart';
+import '../../controllers/driver/driver_trip_controller.dart';
 import '../../views/driver/driver_main_view.dart';
 
 class AppPages {
@@ -68,7 +71,11 @@ class AppPages {
       name: AppRoutes.driverHome,
       page: () => const DriverMainView(),
       binding: BindingsBuilder(() {
-        Get.put(DriverController());
+        // Trip goes last: its onInit loads everything and uses the others.
+        Get.put(DriverScheduleController());
+        Get.put(DriverHistoryController());
+        Get.put(DriverLocationController());
+        Get.put(DriverTripController());
       }),
     ),
   ];

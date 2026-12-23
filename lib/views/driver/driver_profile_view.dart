@@ -3,7 +3,8 @@ import 'package:get/get.dart';
 
 import '../../app/routes/app_routes.dart';
 import '../../controllers/common/auth_controller.dart';
-import '../../controllers/driver/driver_controller.dart';
+import '../../controllers/driver/driver_history_controller.dart';
+import '../../controllers/driver/driver_trip_controller.dart';
 import '../../widgets/driver/driver_ui.dart';
 
 /// Driver Profile tab (driver design spec, section 10).
@@ -21,14 +22,13 @@ class DriverProfileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AuthController authController = Get.find<AuthController>();
-    final DriverController controller = Get.find<DriverController>();
 
     return RefreshIndicator(
       color: DriverColors.primary,
-      onRefresh: controller.loadTrips,
+      onRefresh: _history.loadTrips,
       child: Obx(() {
         final user = authController.currentUser.value;
-        final summary = controller.tripSummary.value;
+        final summary = _history.tripSummary.value;
         final String name = user?.userName ?? 'Driver';
 
         return ListView(
@@ -118,16 +118,16 @@ class DriverProfileView extends StatelessWidget {
                   const SizedBox(height: 16),
                   const DriverSectionTitle('Recent Trips'),
                   const SizedBox(height: 10),
-                  controller.recentTrips.isEmpty
+                  _history.recentTrips.isEmpty
                       ? DriverMessageCard(
                           icon: Icons.history_rounded,
-                          title: controller.isTripsLoading.value
+                          title: _history.isTripsLoading.value
                               ? 'Loading trips...'
                               : 'No trips yet',
                           message: 'Completed trips will appear here.',
                         )
                       : DriverTripList(
-                          trips: controller.recentTrips.take(3).toList(),
+                          trips: _history.recentTrips.take(3).toList(),
                         ),
                   const SizedBox(height: 20),
                   SizedBox(
@@ -135,10 +135,10 @@ class DriverProfileView extends StatelessWidget {
                     height: 50,
                     child: OutlinedButton.icon(
                       // Blocked while a trip is running (see signOut).
-                      onPressed: controller.isSigningOut.value
+                      onPressed: _trip.isSigningOut.value
                           ? null
                           : () async {
-                              final goToTrip = await controller.signOut();
+                              final goToTrip = await _trip.signOut();
                               if (goToTrip) onNavigate(2); // Operation tab
                             },
                       style: OutlinedButton.styleFrom(
@@ -516,15 +516,14 @@ class DriverTripLogsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DriverController controller = Get.find<DriverController>();
 
     return Scaffold(
       backgroundColor: DriverColors.background,
       body: RefreshIndicator(
         color: DriverColors.primary,
-        onRefresh: controller.loadTrips,
+        onRefresh: _history.loadTrips,
         child: Obx(() {
-          final summary = controller.tripSummary.value;
+          final summary = _history.tripSummary.value;
 
           return ListView(
             padding: EdgeInsets.zero,
@@ -537,7 +536,7 @@ class DriverTripLogsView extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-                child: controller.recentTrips.isEmpty
+                child: _history.recentTrips.isEmpty
                     ? const DriverMessageCard(
                         icon: Icons.history_rounded,
                         title: 'No trips yet',
@@ -547,14 +546,14 @@ class DriverTripLogsView extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Showing your last ${controller.recentTrips.length} trips',
+                            'Showing your last ${_history.recentTrips.length} trips',
                             style: DriverUi.inter(
                               11.5,
                               color: DriverColors.muted,
                             ),
                           ),
                           const SizedBox(height: 10),
-                          DriverTripList(trips: controller.recentTrips),
+                          DriverTripList(trips: _history.recentTrips),
                         ],
                       ),
               ),
@@ -565,3 +564,7 @@ class DriverTripLogsView extends StatelessWidget {
     );
   }
 }
+
+// Driver controllers used by this file (registered by the /driver-home route).
+DriverTripController get _trip => Get.find<DriverTripController>();
+DriverHistoryController get _history => Get.find<DriverHistoryController>();
