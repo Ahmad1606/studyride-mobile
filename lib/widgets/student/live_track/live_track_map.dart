@@ -102,15 +102,17 @@ class LiveTrackMap extends StatelessWidget {
                     ),
                   MarkerLayer(
                     markers: [
+                      // Numbered stops (1, 2, 3...) so the order reads on the map.
                       for (var i = 0; i < stops.length; i++)
                         if (stops[i].position != null)
                           Marker(
                             point: stops[i].position!,
-                            width: 18,
-                            height: 18,
+                            width: i == (bus?.currentIndex ?? -1) ? 26 : 22,
+                            height: i == (bus?.currentIndex ?? -1) ? 26 : 22,
                             child: GestureDetector(
                               onTap: bus == null ? null : () => onStopTap(bus),
-                              child: _StopDot(
+                              child: _StopNumber(
+                                number: i + 1,
                                 color: color,
                                 passed: i < (bus?.currentIndex ?? 0),
                                 current: i == (bus?.currentIndex ?? -1),
@@ -256,12 +258,14 @@ class _MapButton extends StatelessWidget {
   }
 }
 
-class _StopDot extends StatelessWidget {
+class _StopNumber extends StatelessWidget {
+  final int number;
   final Color color;
   final bool passed;
   final bool current;
 
-  const _StopDot({
+  const _StopNumber({
+    required this.number,
     required this.color,
     required this.passed,
     required this.current,
@@ -269,13 +273,40 @@ class _StopDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Ahead: white with a route-colour ring. Current: filled + white ring.
+    // Passed: filled but faded.
+    final Color fill = current
+        ? color
+        : passed
+            ? color.withOpacity(0.45)
+            : Colors.white;
+    final Color text = (current || passed) ? Colors.white : color;
+
     return Container(
+      alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: passed || current ? color : Colors.white,
+        color: fill,
         shape: BoxShape.circle,
         border: Border.all(
-          color: current ? Colors.white : color,
-          width: current ? 3 : 2,
+          color: current ? Colors.white : (passed ? Colors.white : color),
+          width: current ? 3 : (passed ? 1.5 : 2),
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color.fromRGBO(23, 37, 58, 0.25),
+            blurRadius: 4,
+            offset: Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Text(
+        '$number',
+        style: TextStyle(
+          fontFamily: AppTheme.bodyFont,
+          fontSize: current ? 11 : 10,
+          fontWeight: FontWeight.w800,
+          color: text,
+          height: 1,
         ),
       ),
     );

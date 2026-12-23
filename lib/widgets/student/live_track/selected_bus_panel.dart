@@ -79,6 +79,7 @@ class SelectedBusPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // BUS HEADER
+          // BUS HEADER: icon, plate, route, status
           Row(
             children: [
               Container(
@@ -93,14 +94,10 @@ class SelectedBusPanel extends StatelessWidget {
                     width: 1.5,
                   ),
                 ),
-                child: Text(
-                  bus.plateLabel,
-                  style: TextStyle(
-                    fontFamily: AppTheme.headingFont,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: routeColor,
-                  ),
+                child: Icon(
+                  Icons.directions_bus_rounded,
+                  size: 20,
+                  color: routeColor,
                 ),
               ),
               const SizedBox(width: 12),
@@ -108,6 +105,29 @@ class SelectedBusPanel extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Text(
+                      bus.plateLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: AppTheme.headingFont,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.darkColor,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      bus.scheduleName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: AppTheme.bodyFont,
+                        fontSize: 12,
+                        color: AppTheme.textColor,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
                     Row(
                       children: [
                         Container(
@@ -121,8 +141,11 @@ class SelectedBusPanel extends StatelessWidget {
                         const SizedBox(width: 5),
                         Flexible(
                           child: Text(
-                            '${LiveBusStyle.statusLabel(bus)} · '
-                            '${bus.busPlateNo ?? '-'}',
+                            // "Waiting for GPS" alone, else "Live · Updated 5s ago".
+                            bus.position == null
+                                ? LiveBusStyle.statusLabel(bus)
+                                : '${LiveBusStyle.statusLabel(bus)} · '
+                                    '${bus.updatedLabel}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -133,17 +156,6 @@ class SelectedBusPanel extends StatelessWidget {
                           ),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      bus.scheduleName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: AppTheme.bodyFont,
-                        fontSize: 12,
-                        color: AppTheme.textColor,
-                      ),
                     ),
                   ],
                 ),
@@ -239,38 +251,6 @@ class SelectedBusPanel extends StatelessWidget {
             checkedInBus: checkedInBus,
             onCheckIn: onCheckIn,
             onCheckOut: onCheckOut,
-          ),
-          const SizedBox(height: 12),
-          // LAST GPS UPDATE (no driver name: privacy)
-          Container(
-            padding: const EdgeInsets.only(top: 12),
-            decoration: const BoxDecoration(
-              border: Border(
-                top: BorderSide(color: AppTheme.backgroundColor),
-              ),
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.gps_fixed_rounded,
-                  size: 15,
-                  color: AppTheme.mutedColor,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Last update · ${bus.updatedLabel}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: AppTheme.bodyFont,
-                      fontSize: 11.5,
-                      color: AppTheme.textColor,
-                    ),
-                  ),
-                ),
-              ],
-            ),
           ),
         ],
       ),
