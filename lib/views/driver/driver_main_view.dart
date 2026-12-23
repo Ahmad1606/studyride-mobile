@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../app/themes/app_theme.dart';
 import '../../widgets/driver/driver_bottom_nav.dart';
-import '../../widgets/driver/driver_ui.dart';
 import 'driver_assignment_view.dart';
 import 'driver_home_view.dart';
 import 'driver_operation_view.dart';
@@ -28,7 +28,7 @@ class _DriverMainViewState extends State<DriverMainView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: DriverColors.background,
+      backgroundColor: AppTheme.backgroundColor,
       body: IndexedStack(
         index: currentIndex,
         children: [

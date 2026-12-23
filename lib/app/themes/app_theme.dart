@@ -39,6 +39,71 @@ class AppTheme {
   static const Color infoColor = Color(0xFF3B82F6); // next bus, route line
   static const Color infoSoft = Color(0xFFEFF6FF);
   static const Color accentColor = Color(0xFF8B5CF6); // purple route accent
+  static const Color successDarkColor =
+      Color(0xFF047857); // end of green gradients
+  static const Color warningTextColor =
+      Color(0xFF92400E); // text on warningSoft
+
+  // ---- Text styles and cards: use these instead of a new TextStyle ----
+
+  /// Titles and big numbers (heading font).
+  static TextStyle heading(
+    double size, {
+    FontWeight weight = FontWeight.w700,
+    Color color = darkColor,
+    double? height,
+  }) {
+    return TextStyle(
+      fontFamily: headingFont,
+      fontSize: size,
+      fontWeight: weight,
+      color: color,
+      height: height,
+    );
+  }
+
+  /// Body text, labels and captions (body font).
+  static TextStyle body(
+    double size, {
+    FontWeight weight = FontWeight.w400,
+    Color color = textColor,
+    double? letterSpacing,
+    double? height,
+  }) {
+    return TextStyle(
+      fontFamily: bodyFont,
+      fontSize: size,
+      fontWeight: weight,
+      color: color,
+      letterSpacing: letterSpacing,
+      height: height,
+    );
+  }
+
+  /// Small uppercase label above a section ("NEXT STOP").
+  static TextStyle eyebrow({Color color = mutedColor}) {
+    return body(
+      10.5,
+      weight: FontWeight.w700,
+      color: color,
+      letterSpacing: 1,
+    );
+  }
+
+  /// White rounded card with a soft shadow.
+  static BoxDecoration card({double radius = 24}) {
+    return BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(radius),
+      boxShadow: const [
+        BoxShadow(
+          color: Color.fromRGBO(23, 37, 58, 0.07),
+          blurRadius: 12,
+          offset: Offset(0, 2),
+        ),
+      ],
+    );
+  }
 
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,

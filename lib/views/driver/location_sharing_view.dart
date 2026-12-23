@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../app/themes/app_theme.dart';
 import '../../controllers/driver/driver_location_controller.dart';
 import '../../controllers/driver/driver_schedule_controller.dart';
 import '../../controllers/driver/driver_trip_controller.dart';
@@ -15,7 +16,7 @@ class LocationSharingView extends StatelessWidget {
   Widget build(BuildContext context) {
 
     return Scaffold(
-      backgroundColor: DriverColors.background,
+      backgroundColor: AppTheme.backgroundColor,
       body: Obx(() {
         final bool active = _location.locationActive.value;
         final bool hasTrip = _trip.isTripActive;
@@ -28,7 +29,7 @@ class LocationSharingView extends StatelessWidget {
               subtitle: 'GPS broadcast to student app',
               badge: DriverBadge(
                 text: active ? 'Broadcasting' : 'Inactive',
-                color: active ? DriverColors.live : DriverColors.muted,
+                color: active ? AppTheme.liveDotColor : AppTheme.mutedColor,
                 onDark: true,
                 icon: Icons.circle,
               ),
@@ -72,7 +73,7 @@ class LocationSharingView extends StatelessWidget {
     bool active,
     bool hasTrip,
   ) {
-    final Color color = active ? DriverColors.live : DriverColors.muted;
+    final Color color = active ? AppTheme.liveDotColor : AppTheme.mutedColor;
 
     String message;
 
@@ -90,14 +91,14 @@ class LocationSharingView extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-      decoration: DriverUi.card(),
+      decoration: AppTheme.card(),
       child: Column(
         children: [
           SizedBox(
             width: 140,
             height: 140,
             child: active
-                ? const _PulseRings(color: DriverColors.live)
+                ? const _PulseRings(color: AppTheme.liveDotColor)
                 : Center(
                     child: Container(
                       width: 120,
@@ -105,14 +106,14 @@ class LocationSharingView extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: DriverColors.extraLight,
+                          color: AppTheme.faintColor,
                           width: 2,
                         ),
                       ),
                       child: const Icon(
                         Icons.location_off_rounded,
                         size: 46,
-                        color: DriverColors.muted,
+                        color: AppTheme.mutedColor,
                       ),
                     ),
                   ),
@@ -121,17 +122,17 @@ class LocationSharingView extends StatelessWidget {
           Text(
             active ? 'Location Active' : 'Location Inactive',
             style:
-                DriverUi.poppins(17, color: active ? color : DriverColors.navy),
+                AppTheme.heading(17, color: active ? color : AppTheme.darkColor),
           ),
           const SizedBox(height: 4),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: DriverUi.inter(
+            style: AppTheme.body(
               12,
               color: _location.locationError.value != null && active
-                  ? DriverColors.warning
-                  : DriverColors.muted,
+                  ? AppTheme.warningColor
+                  : AppTheme.mutedColor,
               height: 1.4,
             ),
           ),
@@ -143,10 +144,10 @@ class LocationSharingView extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: _location.stopLocationSharing,
                 style: OutlinedButton.styleFrom(
-                  backgroundColor: DriverColors.error.withOpacity(0.06),
-                  foregroundColor: DriverColors.error,
+                  backgroundColor: AppTheme.errorColor.withOpacity(0.06),
+                  foregroundColor: AppTheme.errorColor,
                   side: BorderSide(
-                    color: DriverColors.error.withOpacity(0.35),
+                    color: AppTheme.errorColor.withOpacity(0.35),
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -155,10 +156,10 @@ class LocationSharingView extends StatelessWidget {
                 icon: const Icon(Icons.location_disabled_rounded, size: 18),
                 label: Text(
                   'Stop Sharing Location',
-                  style: DriverUi.inter(
+                  style: AppTheme.body(
                     13.5,
                     weight: FontWeight.w700,
-                    color: DriverColors.error,
+                    color: AppTheme.errorColor,
                   ),
                 ),
               ),
@@ -169,7 +170,7 @@ class LocationSharingView extends StatelessWidget {
               icon: Icons.my_location_rounded,
               loading: _location.isStartingLocation.value,
               gradient: const LinearGradient(
-                colors: [DriverColors.live, DriverColors.success],
+                colors: [AppTheme.liveDotColor, AppTheme.successColor],
               ),
               onTap: hasTrip ? _location.startLocationSharing : null,
             ),
@@ -186,9 +187,9 @@ class LocationSharingView extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
       decoration: BoxDecoration(
-        color: DriverColors.primary.withOpacity(0.08),
+        color: AppTheme.primaryColor.withOpacity(0.08),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: DriverColors.primary.withOpacity(0.30)),
+        border: Border.all(color: AppTheme.primaryColor.withOpacity(0.30)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,7 +199,7 @@ class LocationSharingView extends StatelessWidget {
             children: [
               const Icon(
                 Icons.battery_alert_rounded,
-                color: DriverColors.primary,
+                color: AppTheme.primaryColor,
                 size: 20,
               ),
               const SizedBox(width: 10),
@@ -208,9 +209,9 @@ class LocationSharingView extends StatelessWidget {
                   'Open App info → Battery and choose Unrestricted for '
                   'StudyRide, so students keep seeing your bus. Do not '
                   'force stop StudyRide during a trip.',
-                  style: DriverUi.inter(
+                  style: AppTheme.body(
                     12,
-                    color: DriverColors.text,
+                    color: AppTheme.textColor,
                     height: 1.4,
                   ),
                 ),
@@ -224,17 +225,17 @@ class LocationSharingView extends StatelessWidget {
                 onPressed: _location.dismissBatteryTip,
                 child: Text(
                   'Got it',
-                  style: DriverUi.inter(12.5, color: DriverColors.muted),
+                  style: AppTheme.body(12.5, color: AppTheme.mutedColor),
                 ),
               ),
               TextButton(
                 onPressed: _location.openBatterySettings,
                 child: Text(
                   'Open settings',
-                  style: DriverUi.inter(
+                  style: AppTheme.body(
                     12.5,
                     weight: FontWeight.w700,
-                    color: DriverColors.primary,
+                    color: AppTheme.primaryColor,
                   ),
                 ),
               ),
@@ -253,26 +254,26 @@ class LocationSharingView extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: DriverColors.warning.withOpacity(0.10),
+        color: AppTheme.warningColor.withOpacity(0.10),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: DriverColors.warning.withOpacity(0.35)),
+        border: Border.all(color: AppTheme.warningColor.withOpacity(0.35)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Icon(
             Icons.warning_amber_rounded,
-            color: DriverColors.warning,
+            color: AppTheme.warningColor,
             size: 20,
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               'Students cannot see your bus while location sharing is off.',
-              style: DriverUi.inter(
+              style: AppTheme.body(
                 12,
                 weight: FontWeight.w600,
-                color: const Color(0xFF92400E),
+                color: AppTheme.warningTextColor,
                 height: 1.4,
               ),
             ),
@@ -314,7 +315,7 @@ class LocationSharingView extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      decoration: DriverUi.card(),
+      decoration: AppTheme.card(),
       child: Column(
         children: List.generate(rows.length, (index) {
           final (label, value) = rows[index];
@@ -326,14 +327,14 @@ class LocationSharingView extends StatelessWidget {
               border: index == rows.length - 1
                   ? null
                   : const Border(
-                      bottom: BorderSide(color: DriverColors.background),
+                      bottom: BorderSide(color: AppTheme.backgroundColor),
                     ),
             ),
             child: Row(
               children: [
                 Text(
                   label,
-                  style: DriverUi.inter(12, color: DriverColors.muted),
+                  style: AppTheme.body(12, color: AppTheme.mutedColor),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -342,10 +343,10 @@ class LocationSharingView extends StatelessWidget {
                     textAlign: TextAlign.right,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: DriverUi.inter(
+                    style: AppTheme.body(
                       12.5,
                       weight: FontWeight.w600,
-                      color: isStatus ? DriverColors.live : DriverColors.navy,
+                      color: isStatus ? AppTheme.liveDotColor : AppTheme.darkColor,
                     ),
                   ),
                 ),
@@ -367,14 +368,14 @@ class LocationSharingView extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: DriverColors.border),
+        border: Border.all(color: AppTheme.borderColor),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Icon(
             Icons.shield_outlined,
-            color: DriverColors.primary,
+            color: AppTheme.primaryColor,
             size: 20,
           ),
           const SizedBox(width: 10),
@@ -383,9 +384,9 @@ class LocationSharingView extends StatelessWidget {
               'Only the bus ID, route, heading and approximate location are '
               'shared, and only during an active trip. Your personal data is '
               'not shared with students.',
-              style: DriverUi.inter(
+              style: AppTheme.body(
                 11.5,
-                color: DriverColors.text,
+                color: AppTheme.textColor,
                 height: 1.45,
               ),
             ),
@@ -456,7 +457,7 @@ class _PulseRingsState extends State<_PulseRings>
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
-                  colors: [widget.color, DriverColors.success],
+                  colors: [widget.color, AppTheme.successColor],
                 ),
                 boxShadow: [
                   BoxShadow(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/themes/app_theme.dart';
 import 'driver_ui.dart';
 
 /// Driver bottom navigation (driver design spec, section 11).
@@ -20,7 +21,7 @@ class DriverBottomNav extends StatelessWidget {
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(
-          top: BorderSide(color: Color(0xFFF0F4F8)),
+          top: BorderSide(color: AppTheme.borderColor),
         ),
         boxShadow: [
           BoxShadow(
@@ -69,7 +70,7 @@ class DriverBottomNav extends StatelessWidget {
     required IconData activeIcon,
   }) {
     final bool active = currentIndex == index;
-    final Color color = active ? DriverColors.primary : DriverColors.muted;
+    final Color color = active ? AppTheme.primaryColor : AppTheme.mutedColor;
 
     return Expanded(
       child: GestureDetector(
@@ -86,7 +87,7 @@ class DriverBottomNav extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               label,
-              style: DriverUi.inter(
+              style: AppTheme.body(
                 9.5,
                 weight: active ? FontWeight.w700 : FontWeight.w500,
                 color: color,
@@ -107,8 +108,8 @@ class DriverBottomNav extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              DriverColors.secondary,
-              DriverColors.navy,
+              AppTheme.secondaryColor,
+              AppTheme.darkColor,
             ],
           );
 
@@ -130,7 +131,7 @@ class DriverBottomNav extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: (active ? DriverColors.primary : DriverColors.navy)
+                      color: (active ? AppTheme.primaryColor : AppTheme.darkColor)
                           .withOpacity(0.35),
                       blurRadius: 16,
                       offset: const Offset(0, 6),

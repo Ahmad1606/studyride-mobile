@@ -20,6 +20,19 @@ class AppFeedback {
     );
   }
 
+  /// Dark snackbar for neutral notes ("Not available in this version.").
+  static void info(String title, String message) {
+    Get.snackbar(
+      title,
+      message,
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: AppTheme.darkColor,
+      colorText: Colors.white,
+      margin: const EdgeInsets.all(16),
+      borderRadius: 12,
+    );
+  }
+
   /// Green snackbar at the bottom (short).
   static void success(String title, String message) {
     Get.snackbar(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../app/themes/app_theme.dart';
 import '../../controllers/driver/driver_location_controller.dart';
 import '../../controllers/driver/driver_schedule_controller.dart';
 import '../../controllers/driver/driver_trip_controller.dart';
@@ -17,9 +18,9 @@ class OperationStatusView extends StatelessWidget {
   Widget build(BuildContext context) {
 
     return Scaffold(
-      backgroundColor: DriverColors.background,
+      backgroundColor: AppTheme.backgroundColor,
       body: RefreshIndicator(
-        color: DriverColors.primary,
+        color: AppTheme.primaryColor,
         onRefresh: _trip.loadOperation,
         child: Obx(() {
           final String state = _trip.operationState;
@@ -90,7 +91,7 @@ class OperationStatusView extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
-      decoration: DriverUi.card(),
+      decoration: AppTheme.card(),
       child: Column(
         children: [
           DriverProgressRing(
@@ -98,17 +99,17 @@ class OperationStatusView extends StatelessWidget {
             value: _trip.tripProgress,
             color: color,
             strokeWidth: 10,
-            trackColor: DriverColors.background,
+            trackColor: AppTheme.backgroundColor,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   '$percent%',
-                  style: DriverUi.poppins(26, weight: FontWeight.w800),
+                  style: AppTheme.heading(26, weight: FontWeight.w800),
                 ),
                 Text(
                   'complete',
-                  style: DriverUi.inter(11, color: DriverColors.muted),
+                  style: AppTheme.body(11, color: AppTheme.mutedColor),
                 ),
               ],
             ),
@@ -116,9 +117,9 @@ class OperationStatusView extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              _buildCount('$completed', 'Completed', DriverColors.success),
+              _buildCount('$completed', 'Completed', AppTheme.successColor),
               _buildCount('$current', 'Current', color),
-              _buildCount('$remaining', 'Remaining', DriverColors.muted),
+              _buildCount('$remaining', 'Remaining', AppTheme.mutedColor),
             ],
           ),
         ],
@@ -132,11 +133,11 @@ class OperationStatusView extends StatelessWidget {
         children: [
           Text(
             value,
-            style: DriverUi.poppins(18, weight: FontWeight.w800, color: color),
+            style: AppTheme.heading(18, weight: FontWeight.w800, color: color),
           ),
           Text(
             '$label stops',
-            style: DriverUi.inter(10.5, color: DriverColors.muted),
+            style: AppTheme.body(10.5, color: AppTheme.mutedColor),
           ),
         ],
       ),
@@ -190,17 +191,17 @@ class OperationStatusView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(eyebrow, style: DriverUi.eyebrow(color: color)),
+                Text(eyebrow, style: AppTheme.eyebrow(color: color)),
                 const SizedBox(height: 2),
                 Text(
                   name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: DriverUi.poppins(14.5),
+                  style: AppTheme.heading(14.5),
                 ),
                 Text(
                   total == 0 ? 'No stops' : 'Stop $position of $total',
-                  style: DriverUi.inter(11, color: DriverColors.muted),
+                  style: AppTheme.body(11, color: AppTheme.mutedColor),
                 ),
                 if (state == 'operating')
                   Text(
@@ -209,7 +210,7 @@ class OperationStatusView extends StatelessWidget {
                         : 'Final stop',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: DriverUi.inter(
+                    style: AppTheme.body(
                       11,
                       weight: FontWeight.w600,
                       color: color,
@@ -225,7 +226,7 @@ class OperationStatusView extends StatelessWidget {
               children: [
                 Text(
                   _trip.etaValue,
-                  style: DriverUi.poppins(
+                  style: AppTheme.heading(
                     26,
                     weight: FontWeight.w800,
                     color: color,
@@ -235,7 +236,7 @@ class OperationStatusView extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   _trip.etaCaption,
-                  style: DriverUi.inter(10.5, color: DriverColors.muted),
+                  style: AppTheme.body(10.5, color: AppTheme.mutedColor),
                 ),
               ],
             ),
@@ -262,12 +263,12 @@ class OperationStatusView extends StatelessWidget {
     // On time = within 5 min of the schedule start (early or late).
     final int? delay = _trip.startDelayMinutes;
     final Color onTimeColor = delay == null
-        ? DriverColors.muted
+        ? AppTheme.mutedColor
         : delay.abs() <= DriverTripController.onTimeMarginMinutes
-            ? DriverColors.success
+            ? AppTheme.successColor
             : delay > 0
-                ? DriverColors.warning
-                : DriverColors.routeBlue;
+                ? AppTheme.warningColor
+                : AppTheme.infoColor;
 
     return Column(
       children: [
@@ -288,7 +289,7 @@ class OperationStatusView extends StatelessWidget {
                 label: 'Passengers',
                 value: '${_trip.passengers}',
                 note: '$seats of $capacity seats free',
-                color: DriverColors.routeBlue,
+                color: AppTheme.infoColor,
                 icon: Icons.groups_rounded,
               ),
             ),
@@ -304,7 +305,7 @@ class OperationStatusView extends StatelessWidget {
                 note: _location.locationActive.value
                     ? 'current speed'
                     : 'location sharing off',
-                color: DriverColors.primary,
+                color: AppTheme.primaryColor,
                 icon: Icons.speed_rounded,
               ),
             ),
@@ -314,7 +315,7 @@ class OperationStatusView extends StatelessWidget {
                 label: 'Trip No.',
                 value: '$tripNo',
                 note: "today's trips",
-                color: DriverColors.purple,
+                color: AppTheme.accentColor,
                 icon: Icons.confirmation_number_outlined,
               ),
             ),
@@ -333,7 +334,7 @@ class OperationStatusView extends StatelessWidget {
   }) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: DriverUi.card(radius: 20),
+      decoration: AppTheme.card(radius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -354,7 +355,7 @@ class OperationStatusView extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: DriverUi.inter(11, color: DriverColors.muted),
+                  style: AppTheme.body(11, color: AppTheme.mutedColor),
                 ),
               ),
             ],
@@ -362,13 +363,13 @@ class OperationStatusView extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             value,
-            style: DriverUi.poppins(17, weight: FontWeight.w800, color: color),
+            style: AppTheme.heading(17, weight: FontWeight.w800, color: color),
           ),
           Text(
             note,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: DriverUi.inter(10.5, color: DriverColors.muted),
+            style: AppTheme.body(10.5, color: AppTheme.mutedColor),
           ),
         ],
       ),
@@ -395,19 +396,19 @@ class OperationStatusView extends StatelessWidget {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
-        decoration: DriverUi.card(),
+        decoration: AppTheme.card(),
         child: Text(
           state == 'completed'
               ? 'All stops completed.'
               : 'No more stops after this one.',
-          style: DriverUi.inter(12, color: DriverColors.muted),
+          style: AppTheme.body(12, color: AppTheme.mutedColor),
         ),
       );
     }
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      decoration: DriverUi.card(),
+      decoration: AppTheme.card(),
       child: Column(
         children: List.generate(upcoming.length, (index) {
           final stop = upcoming[index];
@@ -419,7 +420,7 @@ class OperationStatusView extends StatelessWidget {
               border: index == upcoming.length - 1
                   ? null
                   : const Border(
-                      bottom: BorderSide(color: DriverColors.background),
+                      bottom: BorderSide(color: AppTheme.backgroundColor),
                     ),
             ),
             child: Row(
@@ -429,15 +430,15 @@ class OperationStatusView extends StatelessWidget {
                   height: 28,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: DriverColors.background,
+                    color: AppTheme.backgroundColor,
                     borderRadius: BorderRadius.circular(9),
                   ),
                   child: Text(
                     '$number',
-                    style: DriverUi.inter(
+                    style: AppTheme.body(
                       11.5,
                       weight: FontWeight.w700,
-                      color: DriverColors.text,
+                      color: AppTheme.textColor,
                     ),
                   ),
                 ),
@@ -447,10 +448,10 @@ class OperationStatusView extends StatelessWidget {
                     stop.routeName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: DriverUi.inter(
+                    style: AppTheme.body(
                       12.5,
                       weight: FontWeight.w600,
-                      color: DriverColors.navy,
+                      color: AppTheme.darkColor,
                     ),
                   ),
                 ),
@@ -475,11 +476,11 @@ class OperationStatusView extends StatelessWidget {
             ? 'Trip ended'
             : 'At depot';
 
-    final Color liveColor = live ? DriverColors.live : DriverColors.muted;
+    final Color liveColor = live ? AppTheme.liveDotColor : AppTheme.mutedColor;
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: DriverUi.card(),
+      decoration: AppTheme.card(),
       child: Row(
         children: [
           Expanded(
@@ -488,16 +489,16 @@ class OperationStatusView extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text('Bus Status', style: DriverUi.poppins(13)),
+                    Text('Bus Status', style: AppTheme.heading(13)),
                     const SizedBox(width: 8),
-                    DriverBadge(text: badge, color: DriverColors.routeBlue),
+                    DriverBadge(text: badge, color: AppTheme.infoColor),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Text(
                   // Plan vs actual: the trip's bus once started.
                   '${_trip.currentBusLabel} · ${_trip.currentBusNote}',
-                  style: DriverUi.inter(11.5, color: DriverColors.muted),
+                  style: AppTheme.body(11.5, color: AppTheme.mutedColor),
                 ),
               ],
             ),
@@ -522,7 +523,7 @@ class OperationStatusView extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             live ? 'Live' : 'GPS off',
-            style: DriverUi.inter(
+            style: AppTheme.body(
               11,
               weight: FontWeight.w600,
               color: liveColor,

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../app/themes/app_theme.dart';
 import '../../app/routes/app_routes.dart';
 import '../../controllers/common/auth_controller.dart';
 import '../../controllers/driver/driver_history_controller.dart';
 import '../../controllers/driver/driver_trip_controller.dart';
+import '../../core/utils/app_feedback.dart';
 import '../../widgets/driver/driver_ui.dart';
 
 /// Driver Profile tab (driver design spec, section 10).
@@ -24,7 +26,7 @@ class DriverProfileView extends StatelessWidget {
     final AuthController authController = Get.find<AuthController>();
 
     return RefreshIndicator(
-      color: DriverColors.primary,
+      color: AppTheme.primaryColor,
       onRefresh: _history.loadTrips,
       child: Obx(() {
         final user = authController.currentUser.value;
@@ -142,10 +144,10 @@ class DriverProfileView extends StatelessWidget {
                               if (goToTrip) onNavigate(2); // Operation tab
                             },
                       style: OutlinedButton.styleFrom(
-                        backgroundColor: DriverColors.error.withOpacity(0.06),
-                        foregroundColor: DriverColors.error,
+                        backgroundColor: AppTheme.errorColor.withOpacity(0.06),
+                        foregroundColor: AppTheme.errorColor,
                         side: BorderSide(
-                          color: DriverColors.error.withOpacity(0.35),
+                          color: AppTheme.errorColor.withOpacity(0.35),
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
@@ -154,10 +156,10 @@ class DriverProfileView extends StatelessWidget {
                       icon: const Icon(Icons.logout_rounded, size: 18),
                       label: Text(
                         'Sign Out',
-                        style: DriverUi.inter(
+                        style: AppTheme.body(
                           13.5,
                           weight: FontWeight.w700,
-                          color: DriverColors.error,
+                          color: AppTheme.errorColor,
                         ),
                       ),
                     ),
@@ -166,9 +168,9 @@ class DriverProfileView extends StatelessWidget {
                   Center(
                     child: Text(
                       'StudyRide V2 · Driver Portal · v2.0.1',
-                      style: DriverUi.inter(
+                      style: AppTheme.body(
                         10.5,
-                        color: DriverColors.extraLight,
+                        color: AppTheme.faintColor,
                       ),
                     ),
                   ),
@@ -182,15 +184,7 @@ class DriverProfileView extends StatelessWidget {
   }
 
   void _notAvailable(String feature) {
-    Get.snackbar(
-      feature,
-      'Not available in this version.',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: DriverColors.navy,
-      colorText: Colors.white,
-      margin: const EdgeInsets.all(16),
-      borderRadius: 12,
-    );
+    AppFeedback.info(feature, 'Not available in this version.');
   }
 
   // ============================================================
@@ -228,7 +222,7 @@ class DriverProfileView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(26),
                   boxShadow: [
                     BoxShadow(
-                      color: DriverColors.primary.withOpacity(0.35),
+                      color: AppTheme.primaryColor.withOpacity(0.35),
                       blurRadius: 18,
                       offset: const Offset(0, 6),
                     ),
@@ -236,7 +230,7 @@ class DriverProfileView extends StatelessWidget {
                 ),
                 child: Text(
                   DriverUi.initials(name),
-                  style: DriverUi.poppins(
+                  style: AppTheme.heading(
                     30,
                     weight: FontWeight.w800,
                     color: Colors.white,
@@ -250,9 +244,9 @@ class DriverProfileView extends StatelessWidget {
                   width: 24,
                   height: 24,
                   decoration: BoxDecoration(
-                    color: DriverColors.success,
+                    color: AppTheme.successColor,
                     shape: BoxShape.circle,
-                    border: Border.all(color: DriverColors.navy, width: 2),
+                    border: Border.all(color: AppTheme.darkColor, width: 2),
                   ),
                   child: const Icon(
                     Icons.check_rounded,
@@ -267,18 +261,18 @@ class DriverProfileView extends StatelessWidget {
           Text(
             name,
             textAlign: TextAlign.center,
-            style: DriverUi.poppins(18, color: Colors.white),
+            style: AppTheme.heading(18, color: Colors.white),
           ),
           const SizedBox(height: 6),
           const DriverBadge(
             text: 'DRIVER',
-            color: DriverColors.primary,
+            color: AppTheme.primaryColor,
             onDark: true,
           ),
           const SizedBox(height: 6),
           Text(
             '$employeeId · Bus Driver',
-            style: DriverUi.inter(
+            style: AppTheme.body(
               11.5,
               color: Colors.white.withOpacity(0.55),
             ),
@@ -304,7 +298,7 @@ class DriverProfileView extends StatelessWidget {
         children: [
           Text(
             value,
-            style: DriverUi.poppins(
+            style: AppTheme.heading(
               18,
               weight: FontWeight.w800,
               color: Colors.white,
@@ -312,7 +306,7 @@ class DriverProfileView extends StatelessWidget {
           ),
           Text(
             label,
-            style: DriverUi.inter(
+            style: AppTheme.body(
               10.5,
               color: Colors.white.withOpacity(0.50),
             ),
@@ -342,16 +336,16 @@ class DriverProfileView extends StatelessWidget {
   }) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: DriverUi.card(),
+      decoration: AppTheme.card(),
       child: Column(
         children: [
           Row(
             children: [
-              Text('PERFORMANCE', style: DriverUi.eyebrow()),
+              Text('PERFORMANCE', style: AppTheme.eyebrow()),
               const Spacer(),
               Text(
                 since != null ? 'Since $since' : '',
-                style: DriverUi.inter(11, color: DriverColors.muted),
+                style: AppTheme.body(11, color: AppTheme.mutedColor),
               ),
             ],
           ),
@@ -362,20 +356,20 @@ class DriverProfileView extends StatelessWidget {
               _buildTile(
                 onTime,
                 'On-Time',
-                DriverColors.success,
+                AppTheme.successColor,
               ),
               const SizedBox(width: 10),
               // Total time on completed trips.
               _buildTile(
                 hours,
                 'Hours',
-                DriverColors.primary,
+                AppTheme.primaryColor,
               ),
               const SizedBox(width: 10),
               _buildTile(
                 rating == '-' ? '-' : '$rating/5',
                 'Rating',
-                DriverColors.warning,
+                AppTheme.warningColor,
               ),
             ],
           ),
@@ -389,7 +383,7 @@ class DriverProfileView extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: DriverColors.background,
+          color: AppTheme.backgroundColor,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -397,12 +391,12 @@ class DriverProfileView extends StatelessWidget {
             Text(
               value,
               style:
-                  DriverUi.poppins(15, weight: FontWeight.w800, color: color),
+                  AppTheme.heading(15, weight: FontWeight.w800, color: color),
             ),
             const SizedBox(height: 2),
             Text(
               label,
-              style: DriverUi.inter(10.5, color: DriverColors.muted),
+              style: AppTheme.body(10.5, color: AppTheme.mutedColor),
             ),
           ],
         ),
@@ -421,7 +415,7 @@ class DriverProfileView extends StatelessWidget {
         DriverSectionTitle(title),
         const SizedBox(height: 10),
         Container(
-          decoration: DriverUi.card(),
+          decoration: AppTheme.card(),
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: List.generate(items.length, (index) {
@@ -438,7 +432,7 @@ class DriverProfileView extends StatelessWidget {
                     border: index == items.length - 1
                         ? null
                         : const Border(
-                            bottom: BorderSide(color: DriverColors.background),
+                            bottom: BorderSide(color: AppTheme.backgroundColor),
                           ),
                   ),
                   child: Row(
@@ -447,13 +441,13 @@ class DriverProfileView extends StatelessWidget {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(
-                          color: DriverColors.background,
+                          color: AppTheme.backgroundColor,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Icon(
                           item.icon,
                           size: 18,
-                          color: DriverColors.text,
+                          color: AppTheme.textColor,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -463,10 +457,10 @@ class DriverProfileView extends StatelessWidget {
                           children: [
                             Text(
                               item.label,
-                              style: DriverUi.inter(
+                              style: AppTheme.body(
                                 12.5,
                                 weight: FontWeight.w600,
-                                color: DriverColors.navy,
+                                color: AppTheme.darkColor,
                               ),
                             ),
                             const SizedBox(height: 1),
@@ -474,9 +468,9 @@ class DriverProfileView extends StatelessWidget {
                               item.description,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: DriverUi.inter(
+                              style: AppTheme.body(
                                 10.5,
-                                color: DriverColors.muted,
+                                color: AppTheme.mutedColor,
                               ),
                             ),
                           ],
@@ -484,7 +478,7 @@ class DriverProfileView extends StatelessWidget {
                       ),
                       const Icon(
                         Icons.chevron_right_rounded,
-                        color: DriverColors.extraLight,
+                        color: AppTheme.faintColor,
                       ),
                     ],
                   ),
@@ -518,9 +512,9 @@ class DriverTripLogsView extends StatelessWidget {
   Widget build(BuildContext context) {
 
     return Scaffold(
-      backgroundColor: DriverColors.background,
+      backgroundColor: AppTheme.backgroundColor,
       body: RefreshIndicator(
-        color: DriverColors.primary,
+        color: AppTheme.primaryColor,
         onRefresh: _history.loadTrips,
         child: Obx(() {
           final summary = _history.tripSummary.value;
@@ -547,9 +541,9 @@ class DriverTripLogsView extends StatelessWidget {
                         children: [
                           Text(
                             'Showing your last ${_history.recentTrips.length} trips',
-                            style: DriverUi.inter(
+                            style: AppTheme.body(
                               11.5,
-                              color: DriverColors.muted,
+                              color: AppTheme.mutedColor,
                             ),
                           ),
                           const SizedBox(height: 10),

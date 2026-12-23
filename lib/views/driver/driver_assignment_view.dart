@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../app/themes/app_theme.dart';
 import '../../controllers/driver/driver_schedule_controller.dart';
 import '../../controllers/driver/driver_trip_controller.dart';
 import '../../models/driver_schedule_model.dart';
@@ -24,7 +25,7 @@ class DriverAssignmentView extends StatelessWidget {
   Widget build(BuildContext context) {
 
     return RefreshIndicator(
-      color: DriverColors.primary,
+      color: AppTheme.primaryColor,
       onRefresh: _trip.refreshAll,
       child: Obx(() {
         final schedule = _schedule.selected.value;
@@ -62,7 +63,7 @@ class DriverAssignmentView extends StatelessWidget {
       child: schedule == null
           ? Text(
               'My Assignment',
-              style: DriverUi.poppins(20, color: Colors.white),
+              style: AppTheme.heading(20, color: Colors.white),
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,12 +74,12 @@ class DriverAssignmentView extends StatelessWidget {
                       : schedule.isToday
                           ? "TODAY'S ASSIGNMENT"
                           : 'ASSIGNMENT · ${schedule.day.toUpperCase()}',
-                  style: DriverUi.eyebrow(color: DriverColors.primary),
+                  style: AppTheme.eyebrow(color: AppTheme.primaryColor),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   _trip.currentBusLabel,
-                  style: DriverUi.poppins(
+                  style: AppTheme.heading(
                     24,
                     weight: FontWeight.w800,
                     color: Colors.white,
@@ -89,7 +90,7 @@ class DriverAssignmentView extends StatelessWidget {
                   schedule.isToday
                       ? DriverUi.fullDate(DateTime.now())
                       : 'Every ${schedule.day}',
-                  style: DriverUi.inter(
+                  style: AppTheme.body(
                     11.5,
                     color: Colors.white.withOpacity(0.55),
                   ),
@@ -99,7 +100,7 @@ class DriverAssignmentView extends StatelessWidget {
                   children: [
                     DriverBadge(
                       text: schedule.scheduleCode,
-                      color: DriverColors.routeBlue,
+                      color: AppTheme.infoColor,
                       onDark: true,
                     ),
                     const SizedBox(width: 8),
@@ -108,7 +109,7 @@ class DriverAssignmentView extends StatelessWidget {
                         schedule.scheduleName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: DriverUi.inter(
+                        style: AppTheme.body(
                           12.5,
                           weight: FontWeight.w600,
                           color: Colors.white,
@@ -141,21 +142,21 @@ class DriverAssignmentView extends StatelessWidget {
                 Expanded(
                   child: Container(
                     height: 2,
-                    color: DriverColors.primary.withOpacity(0.6),
+                    color: AppTheme.primaryColor.withOpacity(0.6),
                   ),
                 ),
                 Container(
                   width: 8,
                   height: 8,
                   decoration: const BoxDecoration(
-                    color: DriverColors.primary,
+                    color: AppTheme.primaryColor,
                     shape: BoxShape.circle,
                   ),
                 ),
                 Expanded(
                   child: Container(
                     height: 2,
-                    color: DriverColors.primary.withOpacity(0.6),
+                    color: AppTheme.primaryColor.withOpacity(0.6),
                   ),
                 ),
               ],
@@ -168,7 +169,7 @@ class DriverAssignmentView extends StatelessWidget {
             children: [
               Text(
                 '${schedule.tripsCompletedToday}',
-                style: DriverUi.poppins(
+                style: AppTheme.heading(
                   18,
                   weight: FontWeight.w800,
                   color: Colors.white,
@@ -176,7 +177,7 @@ class DriverAssignmentView extends StatelessWidget {
               ),
               Text(
                 'Trips done',
-                style: DriverUi.inter(
+                style: AppTheme.body(
                   9.5,
                   color: Colors.white.withOpacity(0.50),
                 ),
@@ -194,7 +195,7 @@ class DriverAssignmentView extends StatelessWidget {
       children: [
         Text(
           time,
-          style: DriverUi.poppins(
+          style: AppTheme.heading(
             18,
             weight: FontWeight.w800,
             color: Colors.white,
@@ -202,7 +203,7 @@ class DriverAssignmentView extends StatelessWidget {
         ),
         Text(
           label,
-          style: DriverUi.inter(
+          style: AppTheme.body(
             9.5,
             color: Colors.white.withOpacity(0.50),
           ),
@@ -229,7 +230,7 @@ class DriverAssignmentView extends StatelessWidget {
         message: _schedule.errorMessage.value!,
         actionLabel: 'Try again',
         onAction: _trip.refreshAll,
-        color: DriverColors.error,
+        color: AppTheme.errorColor,
       );
     }
 
@@ -267,7 +268,7 @@ class DriverAssignmentView extends StatelessWidget {
                 label: 'Completed',
                 value: '$completed',
                 unit: 'stops',
-                color: DriverColors.success,
+                color: AppTheme.successColor,
               ),
             ),
             const SizedBox(width: 10),
@@ -276,7 +277,7 @@ class DriverAssignmentView extends StatelessWidget {
                 label: 'Remaining',
                 value: '$remaining',
                 unit: 'stops',
-                color: DriverColors.warning,
+                color: AppTheme.warningColor,
               ),
             ),
             const SizedBox(width: 10),
@@ -285,7 +286,7 @@ class DriverAssignmentView extends StatelessWidget {
                 label: 'First Trip',
                 value: schedule.startLabel,
                 unit: 'departure',
-                color: DriverColors.routeBlue,
+                color: AppTheme.infoColor,
               ),
             ),
           ],
@@ -301,7 +302,7 @@ class DriverAssignmentView extends StatelessWidget {
                 title: _trip.currentBusLabel,
                 subtitle: _trip.currentBusNote,
                 action: 'Details →',
-                color: DriverColors.primary,
+                color: AppTheme.primaryColor,
                 onTap: () => Get.to(() => const AssignedBusView()),
               ),
             ),
@@ -312,7 +313,7 @@ class DriverAssignmentView extends StatelessWidget {
                 title: schedule.scheduleCode,
                 subtitle: schedule.scheduleName,
                 action: 'View map →',
-                color: DriverColors.routeBlue,
+                color: AppTheme.infoColor,
                 onTap: () => Get.to(() => const AssignedRouteView()),
               ),
             ),
@@ -327,18 +328,18 @@ class DriverAssignmentView extends StatelessWidget {
                   height: 14,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: DriverColors.primary,
+                    color: AppTheme.primaryColor,
                   ),
                 )
               : Text(
                   '${stops.length} stops',
-                  style: DriverUi.inter(11.5, color: DriverColors.muted),
+                  style: AppTheme.body(11.5, color: AppTheme.mutedColor),
                 ),
         ),
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.all(14),
-          decoration: DriverUi.card(),
+          decoration: AppTheme.card(),
           child: DriverStopTimeline(
             stops: stops,
             currentIndex: _trip.currentStopIndex,
@@ -349,7 +350,7 @@ class DriverAssignmentView extends StatelessWidget {
           'My Schedules',
           trailing: Text(
             '${_schedule.schedules.length} assigned',
-            style: DriverUi.inter(11.5, color: DriverColors.muted),
+            style: AppTheme.body(11.5, color: AppTheme.mutedColor),
           ),
         ),
         const SizedBox(height: 10),
@@ -376,9 +377,9 @@ class DriverAssignmentView extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: DriverColors.primary.withOpacity(0.08),
+        color: AppTheme.primaryColor.withOpacity(0.08),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: DriverColors.primary.withOpacity(0.35)),
+        border: Border.all(color: AppTheme.primaryColor.withOpacity(0.35)),
       ),
       child: Row(
         children: [
@@ -386,7 +387,7 @@ class DriverAssignmentView extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: DriverColors.primary,
+              color: AppTheme.primaryColor,
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
@@ -405,18 +406,18 @@ class DriverAssignmentView extends StatelessWidget {
                   _trip.operationState == 'operating'
                       ? 'CURRENT STOP'
                       : 'NEXT STOP',
-                  style: DriverUi.eyebrow(color: DriverColors.primary),
+                  style: AppTheme.eyebrow(color: AppTheme.primaryColor),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   stop.routeName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: DriverUi.poppins(14),
+                  style: AppTheme.heading(14),
                 ),
                 Text(
                   'Stop ${_trip.currentStopIndex + 1} of ${_schedule.stops.length}',
-                  style: DriverUi.inter(11, color: DriverColors.muted),
+                  style: AppTheme.body(11, color: AppTheme.mutedColor),
                 ),
               ],
             ),
@@ -427,12 +428,12 @@ class DriverAssignmentView extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
               decoration: BoxDecoration(
-                color: DriverColors.primary,
+                color: AppTheme.primaryColor,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
                 'Status',
-                style: DriverUi.inter(
+                style: AppTheme.body(
                   12,
                   weight: FontWeight.w700,
                   color: Colors.white,
@@ -457,7 +458,7 @@ class DriverAssignmentView extends StatelessWidget {
   }) {
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: DriverUi.card(radius: 18),
+      decoration: AppTheme.card(radius: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -477,7 +478,7 @@ class DriverAssignmentView extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: DriverUi.inter(10, color: DriverColors.muted),
+                  style: AppTheme.body(10, color: AppTheme.mutedColor),
                 ),
               ),
             ],
@@ -485,11 +486,11 @@ class DriverAssignmentView extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             value,
-            style: DriverUi.poppins(17, weight: FontWeight.w800, color: color),
+            style: AppTheme.heading(17, weight: FontWeight.w800, color: color),
           ),
           Text(
             unit,
-            style: DriverUi.inter(10, color: DriverColors.muted),
+            style: AppTheme.body(10, color: AppTheme.mutedColor),
           ),
         ],
       ),
@@ -512,7 +513,7 @@ class DriverAssignmentView extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(14),
-        decoration: DriverUi.card(radius: 20),
+        decoration: AppTheme.card(radius: 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -530,18 +531,18 @@ class DriverAssignmentView extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: DriverUi.poppins(13.5),
+              style: AppTheme.heading(13.5),
             ),
             Text(
               subtitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: DriverUi.inter(11, color: DriverColors.muted),
+              style: AppTheme.body(11, color: AppTheme.mutedColor),
             ),
             const SizedBox(height: 8),
             Text(
               action,
-              style: DriverUi.inter(
+              style: AppTheme.body(
                 11.5,
                 weight: FontWeight.w700,
                 color: color,
@@ -569,7 +570,7 @@ class DriverAssignmentView extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? DriverColors.primary : Colors.transparent,
+            color: isSelected ? AppTheme.primaryColor : Colors.transparent,
             width: 1.5,
           ),
           boxShadow: const [
@@ -587,14 +588,14 @@ class DriverAssignmentView extends StatelessWidget {
               height: 44,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: DriverColors.routeBlue.withOpacity(0.12),
+                color: AppTheme.infoColor.withOpacity(0.12),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Text(
                 item.scheduleCode,
-                style: DriverUi.poppins(
+                style: AppTheme.heading(
                   12.5,
-                  color: DriverColors.routeBlue,
+                  color: AppTheme.infoColor,
                 ),
               ),
             ),
@@ -610,14 +611,14 @@ class DriverAssignmentView extends StatelessWidget {
                           item.scheduleName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: DriverUi.poppins(13),
+                          style: AppTheme.heading(13),
                         ),
                       ),
                       if (item.isToday) ...[
                         const SizedBox(width: 6),
                         const DriverBadge(
                           text: 'Today',
-                          color: DriverColors.success,
+                          color: AppTheme.successColor,
                         ),
                       ],
                     ],
@@ -625,12 +626,12 @@ class DriverAssignmentView extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     '${item.day} · ${item.startLabel} – ${item.endLabel}',
-                    style: DriverUi.inter(11, color: DriverColors.text),
+                    style: AppTheme.body(11, color: AppTheme.textColor),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '${item.plateLabel} · ${item.stopCount} stops',
-                    style: DriverUi.inter(10.5, color: DriverColors.muted),
+                    style: AppTheme.body(10.5, color: AppTheme.mutedColor),
                   ),
                 ],
               ),
@@ -639,7 +640,7 @@ class DriverAssignmentView extends StatelessWidget {
               isSelected
                   ? Icons.radio_button_checked_rounded
                   : Icons.chevron_right_rounded,
-              color: isSelected ? DriverColors.primary : DriverColors.muted,
+              color: isSelected ? AppTheme.primaryColor : AppTheme.mutedColor,
               size: 20,
             ),
           ],
@@ -663,13 +664,13 @@ class DriverAssignmentView extends StatelessWidget {
           "Today's Trips",
           trailing: Text(
             '${_schedule.freeBuses.value} buses free',
-            style: DriverUi.inter(11.5, color: DriverColors.muted),
+            style: AppTheme.body(11.5, color: AppTheme.mutedColor),
           ),
         ),
         const SizedBox(height: 4),
         Text(
           'Assigned or not, you can run any of these. You choose the bus at Start Trip.',
-          style: DriverUi.inter(11.5, color: DriverColors.muted, height: 1.4),
+          style: AppTheme.body(11.5, color: AppTheme.mutedColor, height: 1.4),
         ),
         const SizedBox(height: 10),
         if (items.isEmpty)
@@ -698,9 +699,9 @@ class DriverAssignmentView extends StatelessWidget {
     bool isSelected,
   ) {
     final Color timeColor = switch (item.timeStatus) {
-      'Due' => DriverColors.success,
-      'Upcoming' => DriverColors.routeBlue,
-      _ => DriverColors.muted,
+      'Due' => AppTheme.successColor,
+      'Upcoming' => AppTheme.infoColor,
+      _ => AppTheme.mutedColor,
     };
 
     final String? note = item.myTripRunning
@@ -719,7 +720,7 @@ class DriverAssignmentView extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? DriverColors.primary : Colors.transparent,
+            color: isSelected ? AppTheme.primaryColor : Colors.transparent,
             width: 1.5,
           ),
           boxShadow: const [
@@ -739,11 +740,11 @@ class DriverAssignmentView extends StatelessWidget {
                 children: [
                   Text(
                     item.startLabel,
-                    style: DriverUi.poppins(15, weight: FontWeight.w800),
+                    style: AppTheme.heading(15, weight: FontWeight.w800),
                   ),
                   Text(
                     item.endLabel,
-                    style: DriverUi.inter(11, color: DriverColors.muted),
+                    style: AppTheme.body(11, color: AppTheme.mutedColor),
                   ),
                 ],
               ),
@@ -760,15 +761,15 @@ class DriverAssignmentView extends StatelessWidget {
                       DriverBadge(
                         text: item.isAssigned ? 'Assigned' : 'Cover',
                         color: item.isAssigned
-                            ? DriverColors.primary
-                            : DriverColors.warning,
+                            ? AppTheme.primaryColor
+                            : AppTheme.warningColor,
                       ),
                       if (item.timeStatus != null)
                         DriverBadge(text: item.timeStatus!, color: timeColor),
                       if (item.runningCount > 0)
                         DriverBadge(
                           text: '${item.runningCount} running',
-                          color: DriverColors.success,
+                          color: AppTheme.successColor,
                         ),
                     ],
                   ),
@@ -777,10 +778,10 @@ class DriverAssignmentView extends StatelessWidget {
                     '${item.busLabel} · ${item.stopCount} stops',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: DriverUi.inter(
+                    style: AppTheme.body(
                       11.5,
                       weight: FontWeight.w600,
-                      color: DriverColors.navy,
+                      color: AppTheme.darkColor,
                     ),
                   ),
                   if (note != null) ...[
@@ -789,11 +790,11 @@ class DriverAssignmentView extends StatelessWidget {
                       note,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: DriverUi.inter(
+                      style: AppTheme.body(
                         10.5,
                         color: item.myTripRunning
-                            ? DriverColors.success
-                            : DriverColors.error,
+                            ? AppTheme.successColor
+                            : AppTheme.errorColor,
                       ),
                     ),
                   ],
@@ -805,7 +806,7 @@ class DriverAssignmentView extends StatelessWidget {
               isSelected
                   ? Icons.radio_button_checked_rounded
                   : Icons.chevron_right_rounded,
-              color: isSelected ? DriverColors.primary : DriverColors.muted,
+              color: isSelected ? AppTheme.primaryColor : AppTheme.mutedColor,
               size: 20,
             ),
           ],

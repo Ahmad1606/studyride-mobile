@@ -18,7 +18,7 @@ class AssignedRouteView extends StatelessWidget {
   Widget build(BuildContext context) {
 
     return Scaffold(
-      backgroundColor: DriverColors.background,
+      backgroundColor: AppTheme.backgroundColor,
       body: Obx(() {
         final schedule = _schedule.selected.value;
         final stops = _schedule.stops;
@@ -36,7 +36,7 @@ class AssignedRouteView extends StatelessWidget {
                   ? null
                   : DriverBadge(
                       text: schedule.scheduleCode,
-                      color: DriverColors.routeBlue,
+                      color: AppTheme.infoColor,
                       onDark: true,
                     ),
             ),
@@ -63,20 +63,20 @@ class AssignedRouteView extends StatelessWidget {
                           'Stop Sequence',
                           trailing: Text(
                             '${stops.length} stops',
-                            style: DriverUi.inter(
+                            style: AppTheme.body(
                               11.5,
-                              color: DriverColors.muted,
+                              color: AppTheme.mutedColor,
                             ),
                           ),
                         ),
                         const SizedBox(height: 10),
                         Container(
                           padding: const EdgeInsets.all(14),
-                          decoration: DriverUi.card(),
+                          decoration: AppTheme.card(),
                           child: DriverStopTimeline(
                             stops: stops,
                             currentIndex: _trip.currentStopIndex,
-                            accent: DriverColors.routeBlue,
+                            accent: AppTheme.infoColor,
                             largeTerminals: true,
                           ),
                         ),
@@ -110,7 +110,7 @@ class AssignedRouteView extends StatelessWidget {
                 ? 'Loading map...'
                 : 'No stop coordinates yet. Add latitude and longitude to the stops in the admin panel.',
             textAlign: TextAlign.center,
-            style: DriverUi.inter(
+            style: AppTheme.body(
               12,
               color: Colors.white.withOpacity(0.70),
             ),
@@ -145,12 +145,12 @@ class AssignedRouteView extends StatelessWidget {
                 Polyline(
                   points: points,
                   strokeWidth: 7,
-                  color: DriverColors.navy.withOpacity(0.25),
+                  color: AppTheme.darkColor.withOpacity(0.25),
                 ),
                 Polyline(
                   points: points,
                   strokeWidth: 4,
-                  color: DriverColors.routeBlue,
+                  color: AppTheme.infoColor,
                 ),
               ],
             ),
@@ -166,10 +166,10 @@ class AssignedRouteView extends StatelessWidget {
                 child: Container(
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: terminal ? DriverColors.routeBlue : Colors.white,
+                    color: terminal ? AppTheme.infoColor : Colors.white,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: DriverColors.routeBlue,
+                      color: AppTheme.infoColor,
                       width: 2.5,
                     ),
                     boxShadow: const [
@@ -182,10 +182,10 @@ class AssignedRouteView extends StatelessWidget {
                   ),
                   child: Text(
                     '${index + 1}',
-                    style: DriverUi.inter(
+                    style: AppTheme.body(
                       terminal ? 11 : 10,
                       weight: FontWeight.w800,
-                      color: terminal ? Colors.white : DriverColors.routeBlue,
+                      color: terminal ? Colors.white : AppTheme.infoColor,
                     ),
                   ),
                 ),
@@ -219,7 +219,7 @@ class AssignedRouteView extends StatelessWidget {
     return Container(
       height: 230,
       decoration: BoxDecoration(
-        color: const Color(0xFF1A2F4A),
+        color: AppTheme.heroColor,
         borderRadius: BorderRadius.circular(24),
       ),
       clipBehavior: Clip.antiAlias,
@@ -234,7 +234,7 @@ class AssignedRouteView extends StatelessWidget {
   Widget _buildSummary(DriverScheduleModel schedule) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-      decoration: DriverUi.card(),
+      decoration: AppTheme.card(),
       child: Row(
         children: [
           _buildSummaryItem('First Trip', schedule.startLabel),
@@ -254,12 +254,12 @@ class AssignedRouteView extends StatelessWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: DriverUi.poppins(14, weight: FontWeight.w800),
+            style: AppTheme.heading(14, weight: FontWeight.w800),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: DriverUi.inter(10, color: DriverColors.muted),
+            style: AppTheme.body(10, color: AppTheme.mutedColor),
           ),
         ],
       ),

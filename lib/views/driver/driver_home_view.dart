@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../app/themes/app_theme.dart';
 import '../../controllers/common/announcement_controller.dart';
 import '../common/announcements_view.dart';
 import '../../controllers/common/auth_controller.dart';
@@ -32,7 +33,7 @@ class DriverHomeView extends StatelessWidget {
     final AnnouncementController announcements = AnnouncementController.to;
 
     return RefreshIndicator(
-      color: DriverColors.primary,
+      color: AppTheme.primaryColor,
       onRefresh: () async {
         await Future.wait([
           _trip.refreshAll(),
@@ -88,13 +89,13 @@ class DriverHomeView extends StatelessWidget {
                   children: [
                     const DriverBadge(
                       text: 'DRIVER',
-                      color: DriverColors.primary,
+                      color: AppTheme.primaryColor,
                       onDark: true,
                     ),
                     const SizedBox(height: 8),
                     Text(
                       DriverUi.greeting(),
-                      style: DriverUi.inter(
+                      style: AppTheme.body(
                         12,
                         color: Colors.white.withOpacity(0.55),
                       ),
@@ -104,7 +105,7 @@ class DriverHomeView extends StatelessWidget {
                       name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: DriverUi.poppins(
+                      style: AppTheme.heading(
                         19,
                         color: Colors.white,
                         height: 1.2,
@@ -113,7 +114,7 @@ class DriverHomeView extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       '$employeeId · Bus Driver',
-                      style: DriverUi.inter(
+                      style: AppTheme.body(
                         11.5,
                         color: Colors.white.withOpacity(0.40),
                       ),
@@ -135,7 +136,7 @@ class DriverHomeView extends StatelessWidget {
                 ),
                 child: Text(
                   DriverUi.initials(name),
-                  style: DriverUi.poppins(14, color: Colors.white),
+                  style: AppTheme.heading(14, color: Colors.white),
                 ),
               ),
             ],
@@ -156,7 +157,7 @@ class DriverHomeView extends StatelessWidget {
                 child: _buildStatusPill(
                   label: 'Location',
                   value: locationOn ? 'Sharing' : 'Inactive',
-                  color: locationOn ? DriverColors.live : DriverColors.muted,
+                  color: locationOn ? AppTheme.liveDotColor : AppTheme.mutedColor,
                   onTap: () => Get.to(() => const LocationSharingView()),
                 ),
               ),
@@ -201,10 +202,10 @@ class DriverHomeView extends StatelessWidget {
                     value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: DriverUi.inter(
+                    style: AppTheme.body(
                       11.5,
                       weight: FontWeight.w700,
-                      color: color == DriverColors.muted
+                      color: color == AppTheme.mutedColor
                           ? Colors.white.withOpacity(0.75)
                           : color,
                     ),
@@ -215,7 +216,7 @@ class DriverHomeView extends StatelessWidget {
             const SizedBox(height: 3),
             Text(
               label,
-              style: DriverUi.inter(
+              style: AppTheme.body(
                 9.5,
                 color: Colors.white.withOpacity(0.50),
               ),
@@ -242,7 +243,7 @@ class DriverHomeView extends StatelessWidget {
         message: _schedule.errorMessage.value!,
         actionLabel: 'Try again',
         onAction: _trip.refreshAll,
-        color: DriverColors.error,
+        color: AppTheme.errorColor,
       );
     }
 
@@ -284,10 +285,10 @@ class DriverHomeView extends StatelessWidget {
             onTap: () => Get.to(() => const AnnouncementsView()),
             child: Text(
               'View all',
-              style: DriverUi.inter(
+              style: AppTheme.body(
                 12.5,
                 weight: FontWeight.w600,
-                color: DriverColors.primary,
+                color: AppTheme.primaryColor,
               ),
             ),
           ),
@@ -339,7 +340,7 @@ class DriverHomeView extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: DriverColors.navy,
+          color: AppTheme.darkColor,
           borderRadius: BorderRadius.circular(24),
           boxShadow: const [
             BoxShadow(
@@ -361,12 +362,12 @@ class DriverHomeView extends StatelessWidget {
                         : schedule.isToday
                             ? "TODAY'S ASSIGNMENT"
                             : 'NEXT ASSIGNMENT · ${schedule.day.toUpperCase()}',
-                    style: DriverUi.eyebrow(color: DriverColors.primary),
+                    style: AppTheme.eyebrow(color: AppTheme.primaryColor),
                   ),
                 ),
                 DriverBadge(
                   text: schedule.scheduleCode,
-                  color: DriverColors.routeBlue,
+                  color: AppTheme.infoColor,
                   onDark: true,
                 ),
               ],
@@ -374,7 +375,7 @@ class DriverHomeView extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               _trip.currentBusLabel,
-              style: DriverUi.poppins(
+              style: AppTheme.heading(
                 22,
                 weight: FontWeight.w800,
                 color: Colors.white,
@@ -383,7 +384,7 @@ class DriverHomeView extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               schedule.scheduleName,
-              style: DriverUi.inter(
+              style: AppTheme.body(
                 12.5,
                 color: Colors.white.withOpacity(0.60),
               ),
@@ -411,7 +412,7 @@ class DriverHomeView extends StatelessWidget {
               children: [
                 Text(
                   'Shift progress',
-                  style: DriverUi.inter(
+                  style: AppTheme.body(
                     10.5,
                     color: Colors.white.withOpacity(0.55),
                   ),
@@ -419,10 +420,10 @@ class DriverHomeView extends StatelessWidget {
                 const Spacer(),
                 Text(
                   '${(progress * 100).round()}%',
-                  style: DriverUi.inter(
+                  style: AppTheme.body(
                     11,
                     weight: FontWeight.w700,
-                    color: DriverColors.primary,
+                    color: AppTheme.primaryColor,
                   ),
                 ),
               ],
@@ -447,7 +448,7 @@ class DriverHomeView extends StatelessWidget {
         children: [
           Text(
             label,
-            style: DriverUi.inter(
+            style: AppTheme.body(
               10,
               color: Colors.white.withOpacity(0.50),
             ),
@@ -457,7 +458,7 @@ class DriverHomeView extends StatelessWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: DriverUi.poppins(13.5, color: Colors.white),
+            style: AppTheme.heading(13.5, color: Colors.white),
           ),
         ],
       ),
@@ -489,7 +490,7 @@ class DriverHomeView extends StatelessWidget {
                 icon: Icons.directions_bus_rounded,
                 title: 'Bus Details',
                 subtitle: _trip.currentBusLabel,
-                accent: DriverColors.primary,
+                accent: AppTheme.primaryColor,
                 onTap: () => Get.to(() => const AssignedBusView()),
               ),
             ),
@@ -499,7 +500,7 @@ class DriverHomeView extends StatelessWidget {
                 icon: Icons.alt_route_rounded,
                 title: 'My Route',
                 subtitle: schedule.scheduleName,
-                accent: DriverColors.routeBlue,
+                accent: AppTheme.infoColor,
                 onTap: () => Get.to(() => const AssignedRouteView()),
               ),
             ),
@@ -513,7 +514,7 @@ class DriverHomeView extends StatelessWidget {
                 icon: Icons.play_circle_outline_rounded,
                 title: 'Operation',
                 subtitle: opText,
-                accent: DriverColors.warning,
+                accent: AppTheme.warningColor,
                 onTap: () => onNavigate(2),
               ),
             ),
@@ -525,7 +526,7 @@ class DriverHomeView extends StatelessWidget {
                     : Icons.location_off_rounded,
                 title: 'Location',
                 subtitle: locationOn ? 'Sharing' : 'Not sharing',
-                accent: locationOn ? DriverColors.live : DriverColors.muted,
+                accent: locationOn ? AppTheme.liveDotColor : AppTheme.mutedColor,
                 onTap: () => Get.to(() => const LocationSharingView()),
               ),
             ),
@@ -546,7 +547,7 @@ class DriverHomeView extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(14),
-        decoration: DriverUi.card(radius: 20),
+        decoration: AppTheme.card(radius: 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -560,13 +561,13 @@ class DriverHomeView extends StatelessWidget {
               child: Icon(icon, size: 20, color: accent),
             ),
             const SizedBox(height: 10),
-            Text(title, style: DriverUi.poppins(13)),
+            Text(title, style: AppTheme.heading(13)),
             const SizedBox(height: 2),
             Text(
               subtitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: DriverUi.inter(11, color: DriverColors.muted),
+              style: AppTheme.body(11, color: AppTheme.mutedColor),
             ),
           ],
         ),
@@ -583,7 +584,7 @@ class DriverHomeView extends StatelessWidget {
   ) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-      decoration: DriverUi.card(),
+      decoration: AppTheme.card(),
       child: Row(
         children: [
           // All trips this driver completed today (assigned + covering).
@@ -614,12 +615,12 @@ class DriverHomeView extends StatelessWidget {
         children: [
           Text(
             value,
-            style: DriverUi.poppins(16, weight: FontWeight.w800),
+            style: AppTheme.heading(16, weight: FontWeight.w800),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: DriverUi.inter(9.5, color: DriverColors.muted),
+            style: AppTheme.body(9.5, color: AppTheme.mutedColor),
           ),
         ],
       ),
@@ -641,37 +642,37 @@ class DriverHomeView extends StatelessWidget {
     if (state == 'completed' && total > 0) {
       return Container(
         padding: const EdgeInsets.all(18),
-        decoration: DriverUi.card(),
+        decoration: AppTheme.card(),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'TRIP COMPLETED',
-              style: DriverUi.eyebrow(color: DriverColors.success),
+              style: AppTheme.eyebrow(color: AppTheme.successColor),
             ),
             const SizedBox(height: 4),
             Text(
               _schedule.stops.last.routeName,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: DriverUi.poppins(15),
+              style: AppTheme.heading(15),
             ),
             const SizedBox(height: 2),
             Text(
               'Finished at ${_trip.displayedOperation?.endLabel ?? '--:--'}',
-              style: DriverUi.inter(11.5, color: DriverColors.muted),
+              style: AppTheme.body(11.5, color: AppTheme.mutedColor),
             ),
             const SizedBox(height: 14),
             const DriverProgressBar(
               value: 1,
               gradient: LinearGradient(
-                colors: [DriverColors.success, Color(0xFF047857)],
+                colors: [AppTheme.successColor, AppTheme.successDarkColor],
               ),
             ),
             const SizedBox(height: 6),
             Text(
               '$total of $total stops completed',
-              style: DriverUi.inter(11, color: DriverColors.muted),
+              style: AppTheme.body(11, color: AppTheme.mutedColor),
             ),
           ],
         ),
@@ -694,7 +695,7 @@ class DriverHomeView extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: DriverUi.card(),
+      decoration: AppTheme.card(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -706,10 +707,10 @@ class DriverHomeView extends StatelessWidget {
                   children: [
                     Text(
                       state == 'operating' ? 'CURRENT STOP' : 'NEXT STOP',
-                      style: DriverUi.eyebrow(
+                      style: AppTheme.eyebrow(
                         color: state == 'operating'
-                            ? DriverColors.warning
-                            : DriverColors.muted,
+                            ? AppTheme.warningColor
+                            : AppTheme.mutedColor,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -717,7 +718,7 @@ class DriverHomeView extends StatelessWidget {
                       stop.routeName,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: DriverUi.poppins(15),
+                      style: AppTheme.heading(15),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -726,7 +727,7 @@ class DriverHomeView extends StatelessWidget {
                               'Started ${_trip.displayedOperation?.startLabel ?? '--:--'}'
                           : 'Stop ${_trip.currentStopIndex + 1} of $total · '
                               'First trip ${schedule.startLabel}',
-                      style: DriverUi.inter(11.5, color: DriverColors.muted),
+                      style: AppTheme.body(11.5, color: AppTheme.mutedColor),
                     ),
                     if (state == 'operating') ...[
                       const SizedBox(height: 2),
@@ -736,10 +737,10 @@ class DriverHomeView extends StatelessWidget {
                             : 'Final stop',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: DriverUi.inter(
+                        style: AppTheme.body(
                           11.5,
                           weight: FontWeight.w600,
-                          color: DriverColors.primary,
+                          color: AppTheme.primaryColor,
                         ),
                       ),
                     ],
@@ -754,17 +755,17 @@ class DriverHomeView extends StatelessWidget {
                   children: [
                     Text(
                       _trip.etaValue,
-                      style: DriverUi.poppins(
+                      style: AppTheme.heading(
                         28,
                         weight: FontWeight.w800,
-                        color: DriverColors.primary,
+                        color: AppTheme.primaryColor,
                         height: 1.0,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       _trip.etaCaption,
-                      style: DriverUi.inter(10.5, color: DriverColors.muted),
+                      style: AppTheme.body(10.5, color: AppTheme.mutedColor),
                     ),
                   ],
                 ),
@@ -776,7 +777,7 @@ class DriverHomeView extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             '$completed of $total stops completed',
-            style: DriverUi.inter(11, color: DriverColors.muted),
+            style: AppTheme.body(11, color: AppTheme.mutedColor),
           ),
         ],
       ),
@@ -797,27 +798,27 @@ class DriverHomeView extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: DriverUi.card(),
+      decoration: AppTheme.card(),
       child: Row(
         children: [
           Container(
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: DriverColors.background,
+              color: AppTheme.backgroundColor,
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
               Icons.history_rounded,
               size: 18,
-              color: DriverColors.muted,
+              color: AppTheme.mutedColor,
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               'Your completed trips will appear here.',
-              style: DriverUi.inter(12, color: DriverColors.muted),
+              style: AppTheme.body(12, color: AppTheme.mutedColor),
             ),
           ),
         ],

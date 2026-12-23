@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../app/themes/app_theme.dart';
 import '../../controllers/driver/driver_schedule_controller.dart';
 import '../../controllers/driver/driver_trip_controller.dart';
 import '../../models/driver_schedule_model.dart';
@@ -18,7 +19,7 @@ class AssignedBusView extends StatelessWidget {
   Widget build(BuildContext context) {
 
     return Scaffold(
-      backgroundColor: DriverColors.background,
+      backgroundColor: AppTheme.backgroundColor,
       body: Obx(() {
         final schedule = _schedule.selected.value;
         final DriverBusModel? bus = _trip.currentBus;
@@ -100,7 +101,7 @@ class AssignedBusView extends StatelessWidget {
     if (isTripBus) {
       return DriverBadge(
         text: operating ? 'On this trip' : 'Last trip',
-        color: operating ? DriverColors.success : DriverColors.secondary,
+        color: operating ? AppTheme.successColor : AppTheme.secondaryColor,
         onDark: true,
       );
     }
@@ -108,14 +109,14 @@ class AssignedBusView extends StatelessWidget {
     if (hasBus) {
       return const DriverBadge(
         text: 'Planned',
-        color: DriverColors.primary,
+        color: AppTheme.primaryColor,
         onDark: true,
       );
     }
 
     return const DriverBadge(
       text: 'No fixed bus',
-      color: DriverColors.warning,
+      color: AppTheme.warningColor,
       onDark: true,
     );
   }
@@ -134,26 +135,26 @@ class AssignedBusView extends StatelessWidget {
     required String status,
   }) {
     return Container(
-      decoration: DriverUi.card(),
+      decoration: AppTheme.card(),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
           Container(
             width: double.infinity,
             height: 140,
-            color: DriverColors.primary.withOpacity(0.08),
+            color: AppTheme.primaryColor.withOpacity(0.08),
             child: Center(
               child: Container(
                 width: 96,
                 height: 96,
                 decoration: BoxDecoration(
-                  color: DriverColors.primary.withOpacity(0.15),
+                  color: AppTheme.primaryColor.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(28),
                 ),
                 child: const Icon(
                   Icons.directions_bus_filled_rounded,
                   size: 60,
-                  color: DriverColors.primary,
+                  color: AppTheme.primaryColor,
                 ),
               ),
             ),
@@ -184,12 +185,12 @@ class AssignedBusView extends StatelessWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: DriverUi.poppins(14, weight: FontWeight.w800),
+            style: AppTheme.heading(14, weight: FontWeight.w800),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: DriverUi.inter(10, color: DriverColors.muted),
+            style: AppTheme.body(10, color: AppTheme.mutedColor),
           ),
         ],
       ),
@@ -203,7 +204,7 @@ class AssignedBusView extends StatelessWidget {
   Widget _buildDetails(List<(String, String)> rows) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      decoration: DriverUi.card(),
+      decoration: AppTheme.card(),
       child: Column(
         children: List.generate(rows.length, (index) {
           final (label, value) = rows[index];
@@ -214,14 +215,14 @@ class AssignedBusView extends StatelessWidget {
               border: index == rows.length - 1
                   ? null
                   : const Border(
-                      bottom: BorderSide(color: DriverColors.background),
+                      bottom: BorderSide(color: AppTheme.backgroundColor),
                     ),
             ),
             child: Row(
               children: [
                 Text(
                   label,
-                  style: DriverUi.inter(12, color: DriverColors.muted),
+                  style: AppTheme.body(12, color: AppTheme.mutedColor),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -230,10 +231,10 @@ class AssignedBusView extends StatelessWidget {
                     textAlign: TextAlign.right,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: DriverUi.inter(
+                    style: AppTheme.body(
                       12.5,
                       weight: FontWeight.w600,
-                      color: DriverColors.navy,
+                      color: AppTheme.darkColor,
                     ),
                   ),
                 ),

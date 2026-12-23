@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../app/themes/app_theme.dart';
 import '../../core/services/api_service.dart';
 import '../../controllers/driver/driver_trip_controller.dart';
 import '../../models/driver_schedule_model.dart';
@@ -128,7 +129,7 @@ class _BusPickerSheetState extends State<BusPickerSheet> {
                 height: 4,
                 margin: const EdgeInsets.only(top: 10, bottom: 14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD9E0E7),
+                  color: AppTheme.borderColor,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -138,12 +139,12 @@ class _BusPickerSheetState extends State<BusPickerSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Choose your bus', style: DriverUi.poppins(18)),
+                  Text('Choose your bus', style: AppTheme.heading(18)),
                   const SizedBox(height: 2),
                   Text(
                     '${widget.schedule.day} · ${widget.schedule.startLabel} – '
                     '${widget.schedule.endLabel} · ${widget.schedule.stopCount} stops',
-                    style: DriverUi.inter(12, color: DriverColors.muted),
+                    style: AppTheme.body(12, color: AppTheme.mutedColor),
                   ),
                   if (planned != null && !planned.available) ...[
                     const SizedBox(height: 12),
@@ -174,10 +175,10 @@ class _BusPickerSheetState extends State<BusPickerSheet> {
                     onPressed: () => Navigator.of(context).pop(),
                     child: Text(
                       'Cancel',
-                      style: DriverUi.inter(
+                      style: AppTheme.body(
                         13,
                         weight: FontWeight.w600,
-                        color: DriverColors.muted,
+                        color: AppTheme.mutedColor,
                       ),
                     ),
                   ),
@@ -194,9 +195,9 @@ class _BusPickerSheetState extends State<BusPickerSheet> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: DriverColors.warning.withOpacity(0.10),
+        color: AppTheme.warningColor.withOpacity(0.10),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: DriverColors.warning.withOpacity(0.35)),
+        border: Border.all(color: AppTheme.warningColor.withOpacity(0.35)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -204,16 +205,16 @@ class _BusPickerSheetState extends State<BusPickerSheet> {
           const Icon(
             Icons.info_outline_rounded,
             size: 18,
-            color: DriverColors.warning,
+            color: AppTheme.warningColor,
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               'Planned bus ${planned.plateNo} can\'t be used: '
               '${planned.reason ?? 'not available'} Choose another bus.',
-              style: DriverUi.inter(
+              style: AppTheme.body(
                 12,
-                color: DriverColors.text,
+                color: AppTheme.textColor,
                 height: 1.4,
               ),
             ),
@@ -227,22 +228,22 @@ class _BusPickerSheetState extends State<BusPickerSheet> {
     return Container(
       height: 46,
       decoration: BoxDecoration(
-        color: DriverColors.background,
+        color: AppTheme.backgroundColor,
         borderRadius: BorderRadius.circular(14),
       ),
       child: TextField(
         controller: searchController,
         textCapitalization: TextCapitalization.characters,
         onChanged: (value) => setState(() => query = value),
-        style: DriverUi.inter(14, color: DriverColors.navy),
+        style: AppTheme.body(14, color: AppTheme.darkColor),
         decoration: InputDecoration(
           border: InputBorder.none,
           hintText: 'Type the bus plate, e.g. VKN 1234',
-          hintStyle: DriverUi.inter(13.5, color: DriverColors.muted),
+          hintStyle: AppTheme.body(13.5, color: AppTheme.mutedColor),
           prefixIcon: const Icon(
             Icons.search_rounded,
             size: 19,
-            color: DriverColors.muted,
+            color: AppTheme.mutedColor,
           ),
           contentPadding: const EdgeInsets.symmetric(vertical: 13),
         ),
@@ -255,7 +256,7 @@ class _BusPickerSheetState extends State<BusPickerSheet> {
       return const Padding(
         padding: EdgeInsets.all(28),
         child: Center(
-          child: CircularProgressIndicator(color: DriverColors.primary),
+          child: CircularProgressIndicator(color: AppTheme.primaryColor),
         ),
       );
     }
@@ -269,7 +270,7 @@ class _BusPickerSheetState extends State<BusPickerSheet> {
             Text(
               error!,
               textAlign: TextAlign.center,
-              style: DriverUi.inter(12.5, color: DriverColors.error),
+              style: AppTheme.body(12.5, color: AppTheme.errorColor),
             ),
             TextButton(onPressed: _load, child: const Text('Try again')),
           ],
@@ -290,7 +291,7 @@ class _BusPickerSheetState extends State<BusPickerSheet> {
                   'and In Service. Ask the admin if it is missing.'
               : 'No bus is free right now. Every In Service bus is on a trip.',
           textAlign: TextAlign.center,
-          style: DriverUi.inter(12.5, color: DriverColors.muted, height: 1.4),
+          style: AppTheme.body(12.5, color: AppTheme.mutedColor, height: 1.4),
         ),
       );
     }
@@ -310,12 +311,12 @@ class _BusPickerSheetState extends State<BusPickerSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               color: isSelected
-                  ? DriverColors.primary.withOpacity(0.08)
+                  ? AppTheme.primaryColor.withOpacity(0.08)
                   : Colors.white,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color:
-                    isSelected ? DriverColors.primary : const Color(0xFFE3E8EE),
+                    isSelected ? AppTheme.primaryColor : AppTheme.borderColor,
                 width: isSelected ? 1.5 : 1,
               ),
             ),
@@ -325,7 +326,7 @@ class _BusPickerSheetState extends State<BusPickerSheet> {
                   isSelected
                       ? Icons.radio_button_checked_rounded
                       : Icons.radio_button_unchecked_rounded,
-                  color: isSelected ? DriverColors.primary : DriverColors.muted,
+                  color: isSelected ? AppTheme.primaryColor : AppTheme.mutedColor,
                   size: 20,
                 ),
                 const SizedBox(width: 12),
@@ -335,11 +336,11 @@ class _BusPickerSheetState extends State<BusPickerSheet> {
                     children: [
                       Text(
                         bus.plateNo,
-                        style: DriverUi.poppins(15, weight: FontWeight.w800),
+                        style: AppTheme.heading(15, weight: FontWeight.w800),
                       ),
                       Text(
                         '${bus.campusLocation ?? '-'} · ${bus.capacity} seats',
-                        style: DriverUi.inter(11.5, color: DriverColors.muted),
+                        style: AppTheme.body(11.5, color: AppTheme.mutedColor),
                       ),
                     ],
                   ),
@@ -347,7 +348,7 @@ class _BusPickerSheetState extends State<BusPickerSheet> {
                 if (bus.isPlanned)
                   const DriverBadge(
                     text: 'Planned',
-                    color: DriverColors.success,
+                    color: AppTheme.successColor,
                   ),
               ],
             ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../app/themes/app_theme.dart';
 import '../../controllers/driver/driver_schedule_controller.dart';
 import '../../controllers/driver/driver_trip_controller.dart';
 import '../../models/driver_schedule_model.dart';
@@ -17,7 +18,7 @@ class DriverOperationView extends StatelessWidget {
   Widget build(BuildContext context) {
 
     return RefreshIndicator(
-      color: DriverColors.primary,
+      color: AppTheme.primaryColor,
       onRefresh: _trip.refreshAll,
       child: Obx(() {
         final String state = _trip.operationState;
@@ -65,12 +66,12 @@ class DriverOperationView extends StatelessWidget {
                   children: [
                     Text(
                       'BUS OPERATION',
-                      style: DriverUi.eyebrow(color: color),
+                      style: AppTheme.eyebrow(color: color),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       DriverUi.operationLabel(state),
-                      style: DriverUi.poppins(
+                      style: AppTheme.heading(
                         26,
                         weight: FontWeight.w800,
                         color: Colors.white,
@@ -78,7 +79,7 @@ class DriverOperationView extends StatelessWidget {
                     ),
                     Text(
                       DriverUi.operationSublabel(state),
-                      style: DriverUi.inter(
+                      style: AppTheme.body(
                         12,
                         color: Colors.white.withOpacity(0.60),
                       ),
@@ -128,7 +129,7 @@ class DriverOperationView extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: DriverUi.inter(
+          style: AppTheme.body(
             11.5,
             weight: active ? FontWeight.w700 : FontWeight.w500,
             color: active ? Colors.white : Colors.white.withOpacity(0.55),
@@ -251,14 +252,14 @@ class DriverOperationView extends StatelessWidget {
                 Text(
                   '${DriverUi.operationLabel(state)} · '
                   '${DriverUi.operationSublabel(state)}',
-                  style: DriverUi.poppins(13.5),
+                  style: AppTheme.heading(13.5),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   text,
-                  style: DriverUi.inter(
+                  style: AppTheme.body(
                     12,
-                    color: DriverColors.text,
+                    color: AppTheme.textColor,
                     height: 1.4,
                   ),
                 ),
@@ -312,7 +313,7 @@ class DriverOperationView extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      decoration: DriverUi.card(),
+      decoration: AppTheme.card(),
       child: Column(
         children: [
           _buildRow('Bus', busText),
@@ -342,12 +343,12 @@ class DriverOperationView extends StatelessWidget {
         border: last
             ? null
             : const Border(
-                bottom: BorderSide(color: DriverColors.background),
+                bottom: BorderSide(color: AppTheme.backgroundColor),
               ),
       ),
       child: Row(
         children: [
-          Text(label, style: DriverUi.inter(12, color: DriverColors.muted)),
+          Text(label, style: AppTheme.body(12, color: AppTheme.mutedColor)),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -355,10 +356,10 @@ class DriverOperationView extends StatelessWidget {
               textAlign: TextAlign.right,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: DriverUi.inter(
+              style: AppTheme.body(
                 12.5,
                 weight: FontWeight.w600,
-                color: DriverColors.navy,
+                color: AppTheme.darkColor,
               ),
             ),
           ),
@@ -376,7 +377,7 @@ class DriverOperationView extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: DriverUi.card(),
+      decoration: AppTheme.card(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -388,16 +389,16 @@ class DriverOperationView extends StatelessWidget {
                 child: const Icon(
                   Icons.flag_rounded,
                   size: 18,
-                  color: DriverColors.success,
+                  color: AppTheme.successColor,
                 ),
               ),
               const SizedBox(width: 10),
               Text(
                 'Trip started · ${op?.startLabel ?? '--:--'}',
-                style: DriverUi.inter(
+                style: AppTheme.body(
                   12.5,
                   weight: FontWeight.w600,
-                  color: DriverColors.success,
+                  color: AppTheme.successColor,
                 ),
               ),
             ],
@@ -406,7 +407,7 @@ class DriverOperationView extends StatelessWidget {
           DriverStopTimeline(
             stops: _schedule.stops,
             currentIndex: _trip.currentStopIndex,
-            accent: DriverColors.warning,
+            accent: AppTheme.warningColor,
             currentLabel: 'Current stop',
           ),
         ],
@@ -431,7 +432,7 @@ class DriverOperationView extends StatelessWidget {
             icon: Icons.check_circle_rounded,
             loading: busy,
             gradient: const LinearGradient(
-              colors: [DriverColors.success, Color(0xFF047857)],
+              colors: [AppTheme.successColor, AppTheme.successDarkColor],
             ),
             onTap: _trip.confirmCompleteTrip,
           );
@@ -474,10 +475,10 @@ class DriverOperationView extends StatelessWidget {
             onPressed: busy ? null : _trip.confirmCompleteTrip,
             child: Text(
               'End trip early',
-              style: DriverUi.inter(
+              style: AppTheme.body(
                 12.5,
                 weight: FontWeight.w600,
-                color: DriverColors.error,
+                color: AppTheme.errorColor,
               ),
             ),
           ),
@@ -490,8 +491,8 @@ class DriverOperationView extends StatelessWidget {
         child: OutlinedButton.icon(
           onPressed: () => Get.to(() => const OperationStatusView()),
           style: OutlinedButton.styleFrom(
-            foregroundColor: DriverColors.primary,
-            side: const BorderSide(color: DriverColors.primary),
+            foregroundColor: AppTheme.primaryColor,
+            side: const BorderSide(color: AppTheme.primaryColor),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
@@ -499,10 +500,10 @@ class DriverOperationView extends StatelessWidget {
           icon: const Icon(Icons.insights_rounded, size: 18),
           label: Text(
             'View Operation Status',
-            style: DriverUi.inter(
+            style: AppTheme.body(
               13.5,
               weight: FontWeight.w700,
-              color: DriverColors.primary,
+              color: AppTheme.primaryColor,
             ),
           ),
         ),
