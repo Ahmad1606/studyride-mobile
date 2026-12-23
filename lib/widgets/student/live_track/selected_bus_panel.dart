@@ -78,7 +78,6 @@ class SelectedBusPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // BUS HEADER
           // BUS HEADER: icon, plate, route, status
           Row(
             children: [

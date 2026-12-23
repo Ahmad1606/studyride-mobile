@@ -128,10 +128,23 @@ class LiveTrackMap extends StatelessWidget {
                         ),
                     ],
                   ),
-                  const SimpleAttributionWidget(
-                    source: Text(
-                      'OpenStreetMap contributors',
-                      style: TextStyle(fontSize: 9),
+                  // OSM licence needs this credit; "flutter_map" is not required.
+                  Align(
+                    alignment: Alignment.bottomRight,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      color: Colors.white.withOpacity(0.80),
+                      child: const Text(
+                        '© OpenStreetMap contributors',
+                        style: TextStyle(
+                          fontFamily: AppTheme.bodyFont,
+                          fontSize: 9,
+                          color: AppTheme.textColor,
+                        ),
+                      ),
                     ),
                   ),
                 ],
