@@ -127,7 +127,9 @@ class DriverTripController extends DriverBaseController {
   /// Short note under the plate.
   String get currentBusNote {
     if (displayedOperation?.plateNo != null) {
-      return operationState == 'operating' ? 'Driving now' : 'Used on this trip';
+      return operationState == 'operating'
+          ? 'Driving now'
+          : 'Used on this trip';
     }
 
     if (_schedule?.bus != null) return 'Planned bus';
@@ -354,6 +356,19 @@ class DriverTripController extends DriverBaseController {
     final first = stops.isNotEmpty ? stops.first : null;
     final int radius = scheduleController.startRadiusMeters.value;
 
+    // Every trip starts at the depot; without a depot, the first stop.
+    final schedules = scheduleController;
+    final bool useDepot =
+        schedules.depotLatitude != null && schedules.depotLongitude != null;
+    final String place = useDepot ? 'the depot' : 'the first stop';
+    final String placeName = useDepot
+        ? (schedules.depotName.value ?? 'the depot')
+        : (first?.routeName ?? 'the first stop');
+    final double? placeLat =
+        useDepot ? schedules.depotLatitude : first?.latitude;
+    final double? placeLng =
+        useDepot ? schedules.depotLongitude : first?.longitude;
+
     try {
       isOperationBusy.value = true;
 
@@ -376,7 +391,7 @@ class DriverTripController extends DriverBaseController {
           permission == LocationPermission.deniedForever) {
         AppFeedback.error(
           'Start Trip',
-          'Location permission is needed to check you are at the first stop.',
+          'Location permission is needed to check you are at $place.',
         );
 
         if (permission == LocationPermission.deniedForever) {
@@ -392,14 +407,14 @@ class DriverTripController extends DriverBaseController {
         ),
       );
 
-      // No coordinates on the first stop: nothing to compare (server agrees).
-      if (first == null || !first.hasCoordinates) return position;
+      // No coordinates for the start place: nothing to compare (server agrees).
+      if (placeLat == null || placeLng == null) return position;
 
       final double meters = Geolocator.distanceBetween(
         position.latitude,
         position.longitude,
-        first.latitude!,
-        first.longitude!,
+        placeLat,
+        placeLng,
       );
 
       if (meters > radius) {
@@ -408,9 +423,9 @@ class DriverTripController extends DriverBaseController {
             : '${(meters / 1000).toStringAsFixed(1)} km';
 
         AppFeedback.error(
-          'Too far from the first stop',
-          'You are $away from ${first.routeName}. Move within '
-              '$radius m of the first stop to start this trip.',
+          'Too far from $place',
+          'You are $away from $placeName. Move within '
+              '$radius m of $place to start this trip.',
         );
         return null;
       }

@@ -16,7 +16,6 @@ class DriverOperationView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return RefreshIndicator(
       color: AppTheme.primaryColor,
       onRefresh: _trip.refreshAll,
@@ -217,8 +216,9 @@ class DriverOperationView extends StatelessWidget {
         final String? timeNote = _schedule.selected.value?.timeNote;
         text = _trip.startBlockedReason ??
             '${timeNote != null ? '$timeNote ' : ''}'
-                'Tap Start Trip, choose your bus, then start at '
-                '${_trip.nextStop?.routeName ?? 'the first stop'}.';
+                'Tap Start Trip at '
+                '${_schedule.depotName.value ?? _trip.nextStop?.routeName ?? 'the first stop'}'
+                ', then choose your bus.';
     }
 
     return Container(
@@ -460,9 +460,7 @@ class DriverOperationView extends StatelessWidget {
           label: 'Start Trip',
           icon: Icons.play_arrow_rounded,
           loading: busy,
-          onTap: _trip.startBlockedReason == null
-              ? _trip.startTrip
-              : null,
+          onTap: _trip.startBlockedReason == null ? _trip.startTrip : null,
         );
     }
 

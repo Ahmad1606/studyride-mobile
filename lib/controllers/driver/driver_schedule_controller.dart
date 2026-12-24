@@ -21,6 +21,12 @@ class DriverScheduleController extends DriverBaseController {
   /// Defaults to on until the server says otherwise.
   final startRadiusEnabled = true.obs;
   final startRadiusMeters = 200.obs;
+
+  /// The depot every trip starts from (from GET /api/driver/today).
+  /// Null = no depot set, the first stop is used instead.
+  final depotName = RxnString();
+  double? depotLatitude;
+  double? depotLongitude;
   final isTodayLoading = false.obs;
 
   /// The schedule shown on Home / Assignment / Bus / Route / Operation.
@@ -55,6 +61,17 @@ class DriverScheduleController extends DriverBaseController {
           startRadiusEnabled.value = radius['Enabled'] == true;
           startRadiusMeters.value =
               int.tryParse('${radius['Meters']}') ?? startRadiusMeters.value;
+
+          final depot = radius['Depot'];
+          if (depot is Map) {
+            depotLatitude = double.tryParse('${depot['Latitude']}');
+            depotLongitude = double.tryParse('${depot['Longitude']}');
+            depotName.value = depot['Name']?.toString() ?? 'the depot';
+          } else {
+            depotLatitude = null;
+            depotLongitude = null;
+            depotName.value = null;
+          }
         }
 
         final list = data['Schedules'];
